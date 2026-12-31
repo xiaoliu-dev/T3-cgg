@@ -62,8 +62,8 @@ export function OpticalSettingsSection() {
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">
           {zh
-            ? "T3-agy 视觉与可观测增强开关，适配浅色和暗色双主题。"
-            : "T3-agy optical UI and observability toggles for light and dark themes."}
+            ? "T3-cgg 视觉与可观测增强开关，适配浅色和暗色双主题。"
+            : "T3-cgg optical UI and observability toggles for light and dark themes."}
         </p>
         {isModified ? (
           <Button

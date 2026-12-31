@@ -1,20 +1,20 @@
 <p align="center">
-  <img src="./assets/prod/t3-black-web-icon-192x192.png" width="76" height="76" alt="T3-agy logo" />
+  <img src="./assets/cgg/t3-cgg-192.png" width="84" height="84" alt="T3-cgg logo" />
 </p>
 
-<h1 align="center">T3-agy</h1>
+<h1 align="center">T3-cgg</h1>
 
 <p align="center">
   <a href="README.md">简体中文</a> · <strong>English</strong>
   &nbsp;|&nbsp;
-  <a href="https://github.com/xiaoliu-dev/T3-agy/releases/latest"><strong>Download</strong></a> ·
-  <a href="https://github.com/xiaoliu-dev/T3-agy/releases">Releases</a> ·
+  <a href="https://github.com/xiaoliu-dev/T3-cgg/releases/latest"><strong>Download</strong></a> ·
+  <a href="https://github.com/xiaoliu-dev/T3-cgg/releases">Releases</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/xiaoliu-dev/T3-agy/actions/workflows/custom-release.yml">Build History</a>
+  <a href="https://github.com/xiaoliu-dev/T3-cgg/actions/workflows/custom-release.yml">Build History</a>
 </p>
 
 <p align="center">
-  An open-source desktop fork built on <a href="https://github.com/pingdotgg/t3code">T3 Code</a> and <a href="https://github.com/FTLLOVE/T3-ClaudeCode">T3-ClaudeCode</a> with full Light &amp; Dark theme support. Keeps every provider, project, terminal, worktree, and diff review workflow while adding a frosted prism composer, physics starry reasoning slider, glass hover telemetry cards, and a fullscreen usage dashboard.
+  An open-source desktop fork built for <strong>Claude · GPT · Gemini</strong> (CGG) multi-model workflows, based on <a href="https://github.com/pingdotgg/t3code">T3 Code</a> and <a href="https://github.com/FTLLOVE/T3-ClaudeCode">T3-ClaudeCode</a> with full Light &amp; Dark theme support. Keeps every provider, project, terminal, worktree, and diff review workflow while adding a frosted prism composer, physics starry reasoning slider, glass hover telemetry cards, and a fullscreen usage dashboard.
 </p>
 
 ---
@@ -54,17 +54,17 @@ Hover any of the four colored pills in the composer footer for 220ms (instant wa
 
 ## Download & Install
 
-Download the latest installer from [Releases](https://github.com/xiaoliu-dev/T3-agy/releases/latest) and verify it against `SHA256SUMS.txt`:
+Download the latest installer from [Releases](https://github.com/xiaoliu-dev/T3-cgg/releases/latest) and verify it against `SHA256SUMS.txt`:
 
 | Platform | Artifact | Notes |
 | --- | --- | --- |
-| Windows x64 | `T3-agy-<version>-win-x64.exe` | Double-click to install with the native Windows backend. Overwrite-installing preserves existing `.t3` threads and provider logins |
+| Windows x64 | `T3-cgg-<version>-win-x64.exe` | Double-click to install with the native Windows backend. Overwrite-installing preserves existing `.t3` threads and provider logins |
 | macOS / Linux | Build from source | See build instructions below |
 
 **Verify SHA-256 (PowerShell):**
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\T3-agy-<version>-win-x64.exe
+Get-FileHash -Algorithm SHA256 .\T3-cgg-<version>-win-x64.exe
 ```
 
 **Notes:**

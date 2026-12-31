@@ -74,7 +74,7 @@ export const OpticalUsageDashboardSection = memo(function OpticalUsageDashboardS
     <section
       data-optical-usage-dashboard="true"
       className="mb-6 space-y-4"
-      aria-label={zh ? "T3-agy 光学用量统计大盘" : "T3-agy Optical Usage Dashboard"}
+      aria-label={zh ? "T3-cgg 光学用量统计大盘" : "T3-cgg Optical Usage Dashboard"}
     >
       {/* Header row */}
       <div className="flex flex-wrap items-center justify-between gap-2">

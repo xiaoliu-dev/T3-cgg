@@ -1539,7 +1539,7 @@ export function ChatSettingsPanel() {
         {LOCAL_CUSTOM_DESKTOP ? <LocalReplySettings /> : null}
       </SettingsSection>
 
-      <SettingsSection id="t3-agy-optical" title="T3-agy Optical">
+      <SettingsSection id="t3-cgg-optical" title="T3-cgg Optical">
         <OpticalSettingsSection />
       </SettingsSection>
 

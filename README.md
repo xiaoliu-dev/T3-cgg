@@ -1,20 +1,20 @@
 <p align="center">
-  <img src="./assets/prod/t3-black-web-icon-192x192.png" width="76" height="76" alt="T3-agy logo" />
+  <img src="./assets/cgg/t3-cgg-192.png" width="84" height="84" alt="T3-cgg logo" />
 </p>
 
-<h1 align="center">T3-agy</h1>
+<h1 align="center">T3-cgg</h1>
 
 <p align="center">
   <strong>简体中文</strong> · <a href="README.en.md">English</a>
   &nbsp;|&nbsp;
-  <a href="https://github.com/xiaoliu-dev/T3-agy/releases/latest"><strong>下载安装包</strong></a> ·
-  <a href="https://github.com/xiaoliu-dev/T3-agy/releases">版本记录</a> ·
+  <a href="https://github.com/xiaoliu-dev/T3-cgg/releases/latest"><strong>下载安装包</strong></a> ·
+  <a href="https://github.com/xiaoliu-dev/T3-cgg/releases">版本记录</a> ·
   <a href="CHANGELOG.md">更新日志</a> ·
-  <a href="https://github.com/xiaoliu-dev/T3-agy/actions/workflows/custom-release.yml">构建记录</a>
+  <a href="https://github.com/xiaoliu-dev/T3-cgg/actions/workflows/custom-release.yml">构建记录</a>
 </p>
 
 <p align="center">
-  基于 <a href="https://github.com/pingdotgg/t3code">T3 Code</a> 与 <a href="https://github.com/FTLLOVE/T3-ClaudeCode">T3-ClaudeCode</a> 的开源桌面定制版，支持浅色 / 暗色双主题。保留全部多模型、项目、终端、Worktree 与代码审阅能力，并重构了输入框排版、推理等级滑块、实时可观测指标卡与全屏用量统计大盘。
+  面向 <strong>Claude · GPT · Gemini</strong>（CGG）多模型工作流的开源桌面定制版，基于 <a href="https://github.com/pingdotgg/t3code">T3 Code</a> 与 <a href="https://github.com/FTLLOVE/T3-ClaudeCode">T3-ClaudeCode</a> 构建，支持浅色 / 暗色双主题。保留全部项目、终端、Worktree 与代码审阅能力，并重构了输入框排版、流动星尘推理等级滑块、四项毛玻璃指标卡与全屏用量统计大盘。
 </p>
 
 ---
@@ -55,17 +55,17 @@
 
 ## 下载与安装
 
-前往 [Releases](https://github.com/xiaoliu-dev/T3-agy/releases/latest) 下载最新版本安装包，并核对同版本 `SHA256SUMS.txt`：
+前往 [Releases](https://github.com/xiaoliu-dev/T3-cgg/releases/latest) 下载最新版本安装包，并核对同版本 `SHA256SUMS.txt`：
 
 | 平台 | 文件名 | 安装说明 |
 | --- | --- | --- |
-| Windows x64 | `T3-agy-<version>-win-x64.exe` | 双击安装，使用原生 Windows 后端。如已安装旧版 T3 Code，可直接覆盖安装并保留本机 `.t3` 聊天记录与登录状态 |
+| Windows x64 | `T3-cgg-<version>-win-x64.exe` | 双击安装，使用原生 Windows 后端。如已安装旧版 T3 Code，可直接覆盖安装并保留本机 `.t3` 聊天记录与登录状态 |
 | macOS / Linux | 源码自行构建 | 见下方本地构建说明 |
 
 **校验安装包示例（PowerShell）：**
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\T3-agy-<version>-win-x64.exe
+Get-FileHash -Algorithm SHA256 .\T3-cgg-<version>-win-x64.exe
 ```
 
 **注意事项：**
