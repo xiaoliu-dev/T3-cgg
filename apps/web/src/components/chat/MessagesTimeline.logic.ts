@@ -84,6 +84,7 @@ import {
 } from "@t3tools/shared/toolActivityCopy";
 import { fileDisplayName, isHostPath } from "@t3tools/shared/path";
 import { LOCAL_CUSTOM_DESKTOP, type TranscriptView } from "../../localCustom";
+import type { OpticalWorkCardMeta } from "../optical/OpticalExecutionCard";
 
 export function timelineEntryRunId(entry: TimelineEntry): RunId | null {
   if (entry.kind === "message") {
@@ -598,6 +599,7 @@ type MessagesTimelineRowContent =
       groupedEntries: WorkLogEntry[];
       isExpandedToolGroup: boolean;
       displayLabel?: string;
+      opticalCard?: OpticalWorkCardMeta;
     }
   | {
       kind: "work-live";
@@ -2897,6 +2899,7 @@ export function deriveMessagesTimelineRows(
     hideThinkingOnly?: boolean;
     showStepCount?: boolean;
     revealedMessageId?: MessageId | null;
+    opticalExecutionCard?: boolean;
   },
   resolve: MessageResolver = m,
 ): MessagesTimelineRow[] {
@@ -2960,7 +2963,8 @@ export function deriveMessagesTimelineRows(
   });
   const runlessWorkActive = input.isWorking && input.runlessWorkActive === true;
   const foldsByAnchorEntryId =
-    input.toolCallVisibility === "zen"
+    input.toolCallVisibility === "zen" ||
+    (input.opticalExecutionCard && input.toolCallVisibility !== "hideAll")
       ? new Map<string, TurnFold>()
       : deriveTurnFolds({
           timelineEntries: timelineEntries,
@@ -3018,6 +3022,7 @@ export function deriveMessagesTimelineRows(
     input.isWorking &&
     !input.localSummary &&
     !input.transcriptView &&
+    !input.opticalExecutionCard &&
     (unsettledRunId !== null || runlessWorkActive)
   ) {
     let tailAttemptId: string | null | undefined;
@@ -3368,6 +3373,7 @@ export function deriveMessagesTimelineRows(
     }
 
     if (timelineEntry.kind === "work") {
+      const opticalCardEnabled = Boolean(input.opticalExecutionCard);
       const isCustomTranscript = LOCAL_CUSTOM_DESKTOP || Boolean(input.transcriptView);
       const openSummary =
         (input.localSummary === "expanded" &&
@@ -3379,12 +3385,14 @@ export function deriveMessagesTimelineRows(
           !input.transcriptView);
       const openTools = openSummary && isToolAttempt(timelineEntry.entry);
       const itemized =
+        !opticalCardEnabled &&
         (input.transcriptView === "verbose" || (openSummary && !openTools)) &&
         !workEntryIsInActiveRun(timelineEntry.entry);
       if (
         (input.transcriptView && isBlockingActivity(timelineEntry.entry)) ||
         isPendingApproval(timelineEntry.entry) ||
-        (timelineEntry.entry.runId != null &&
+        (!opticalCardEnabled &&
+          timelineEntry.entry.runId != null &&
           itemizedRunIds.has(timelineEntry.entry.runId) &&
           (!isCustomTranscript || !isToolAttempt(timelineEntry.entry))) ||
         (timelineEntry.entry.itemType === "error" &&
@@ -3394,7 +3402,7 @@ export function deriveMessagesTimelineRows(
         timelineEntry.entry.sourceActivityKind === "runtime.error" ||
         timelineEntry.entry.itemType === "system_notice" ||
         timelineEntry.entry.itemType === "notification" ||
-        timelineEntry.entry.itemType === "todo_list" ||
+        (!opticalCardEnabled && timelineEntry.entry.itemType === "todo_list") ||
         timelineEntry.entry.questionAnswer !== undefined
       ) {
         nextRows.push({
@@ -3414,8 +3422,9 @@ export function deriveMessagesTimelineRows(
         if (
           !nextEntry ||
           nextEntry.kind !== "work" ||
-          (openSummary && !isToolAttempt(nextEntry.entry)) ||
-          (input.transcriptView &&
+          (!opticalCardEnabled && openSummary && !isToolAttempt(nextEntry.entry)) ||
+          (!opticalCardEnabled &&
+            input.transcriptView &&
             (isBlockingActivity(nextEntry.entry) ||
               (input.transcriptView !== "verbose" && isFileRead(timelineEntry.entry)
                 ? !isFileRead(nextEntry.entry)
@@ -3423,6 +3432,7 @@ export function deriveMessagesTimelineRows(
                     workEntryIsInActiveRun(timelineEntry.entry) ||
                   (!workEntryIsInActiveRun(nextEntry.entry) &&
                     transcriptStage(nextEntry.entry) !== transcriptStage(timelineEntry.entry))))) ||
+          (opticalCardEnabled && input.transcriptView && isBlockingActivity(nextEntry.entry)) ||
           nextEntry.entry.sourceActivityKind === "context-compaction" ||
           (nextEntry.entry.itemType === "error" &&
             nextEntry.entry.toolLifecycleStatus === "failed") ||
@@ -3431,7 +3441,7 @@ export function deriveMessagesTimelineRows(
           nextEntry.entry.sourceActivityKind === "runtime.error" ||
           nextEntry.entry.itemType === "system_notice" ||
           nextEntry.entry.itemType === "notification" ||
-          nextEntry.entry.itemType === "todo_list" ||
+          (!opticalCardEnabled && nextEntry.entry.itemType === "todo_list") ||
           nextEntry.entry.questionAnswer !== undefined ||
           isPendingApproval(nextEntry.entry) ||
           activeWorkEntryIds.has(nextEntry.id) ||
@@ -3452,6 +3462,56 @@ export function deriveMessagesTimelineRows(
       );
       if (visibleGroupedEntries.length > 0) {
         const activeInProgressToolEntries = visibleGroupedEntries.filter(workEntryIsInActiveRun);
+        if (
+          opticalCardEnabled &&
+          !visibleGroupedEntries.every((entry) => entry.itemType === "reasoning")
+        ) {
+          const groupId = workGroupId(timelineEntry.id);
+          const active = activeInProgressToolEntries.length > 0;
+          const hasChecklist = visibleGroupedEntries.some(
+            (entry) =>
+              entry.itemType === "todo_list" ||
+              (entry.projectedItem?.item.type === "dynamic_tool" &&
+                /^(?:run\s+)?(?:update_steps|update_plan)$/i.test(
+                  (entry.projectedItem.item.toolName ?? entry.projectedItem.item.title ?? "").trim(),
+                )),
+          );
+          const isLatestTurn =
+            active ||
+            input.latestRun == null ||
+            timelineEntry.entry.runId == null ||
+            timelineEntry.entry.runId === input.latestRun.runId;
+          const defaultExpanded = active || (isLatestTurn && (hasChecklist || visibleGroupedEntries.length <= 6));
+          const toggled = input.expandedWorkGroupIds?.has(groupId) ?? false;
+          const expanded = defaultExpanded !== toggled;
+          const startedAt = visibleGroupedEntries[0]?.createdAt ?? timelineEntry.createdAt;
+          const lastEntry = visibleGroupedEntries.at(-1);
+          const finishedAt = active ? null : (lastEntry?.createdAt ?? null);
+          if (active) hasActivityRow = true;
+          nextRows.push({
+            kind: "work",
+            id: `work-group:${groupId}`,
+            createdAt: timelineEntry.createdAt,
+            groupedEntries: visibleGroupedEntries,
+            isExpandedToolGroup: true,
+            opticalCard: {
+              groupId,
+              startedAt,
+              finishedAt,
+              active,
+              expanded,
+            },
+          });
+          nextRows.push(
+            ...viewedImagesRows(
+              workGroupId(timelineEntry.id),
+              timelineEntry.createdAt,
+              visibleGroupedEntries,
+            ),
+          );
+          index = cursor - 1;
+          continue;
+        }
         const files =
           (openTools || input.transcriptView) &&
           visibleGroupedEntries.length > 1 &&
@@ -4301,6 +4361,7 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
       return (
         a.isExpandedToolGroup === bw.isExpandedToolGroup &&
         a.displayLabel === bw.displayLabel &&
+        Equal.equals(a.opticalCard, bw.opticalCard) &&
         Equal.equals(a.groupedEntries, bw.groupedEntries)
       );
     }

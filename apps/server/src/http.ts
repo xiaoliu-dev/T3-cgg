@@ -59,11 +59,13 @@ import {
 import { requestUrl } from "./requestUrl.ts";
 import { readCcSwitchLogsSnapshot, readCcSwitchMetricsSnapshot } from "./usage/ccSwitchMetrics.ts";
 import { readLocalContextRulesSnapshot } from "./usage/localContextRules.ts";
+import { readOpticalTelemetrySnapshot } from "./usage/opticalTelemetry.ts";
 
 const OTLP_TRACES_PROXY_PATH = "/api/observability/v1/traces";
 const LOCAL_CUSTOM_CC_SWITCH_METRICS_PATH = "/api/local-custom/cc-switch-metrics";
 const LOCAL_CUSTOM_CC_SWITCH_LOGS_PATH = "/api/local-custom/cc-switch-logs";
 const LOCAL_CUSTOM_CONTEXT_RULES_PATH = "/api/local-custom/context-rules";
+const LOCAL_CUSTOM_OPTICAL_TELEMETRY_PATH = "/api/local-custom/optical-telemetry";
 const LOOPBACK_HOSTNAMES = new Set(["127.0.0.1", "::1", "localhost"]);
 const SVG_CONTENT_SECURITY_POLICY = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 // Opaque origin blocks cookies, storage and API access while allowing scripts.
@@ -509,11 +511,38 @@ export const layerLocalCustomContextRulesRoute = HttpRouter.add(
   ),
 );
 
+export const layerLocalCustomOpticalTelemetryRoute = HttpRouter.add(
+  "GET",
+  LOCAL_CUSTOM_OPTICAL_TELEMETRY_PATH,
+  Effect.gen(function* () {
+    yield* authenticateRawRouteWithScope(AuthOrchestrationReadScope);
+    const request = yield* HttpServerRequest.HttpServerRequest;
+    const parsedUrl = requestUrl(request);
+    const params = Option.isSome(parsedUrl) ? parsedUrl.value.searchParams : null;
+    const snapshot = yield* readOpticalTelemetrySnapshot({
+      threadId: params?.get("threadId") ?? null,
+    });
+    return HttpServerResponse.jsonUnsafe(snapshot, {
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    });
+  }).pipe(
+    Effect.catchTags({
+      EnvironmentAuthInvalidError: HttpServerRespondable.toResponse,
+      EnvironmentInternalError: HttpServerRespondable.toResponse,
+      EnvironmentScopeRequiredError: HttpServerRespondable.toResponse,
+    }),
+    Effect.withTracerEnabled(false),
+  ),
+);
+
 const UNTRACED_REQUEST_PATHS: ReadonlySet<string> = new Set([
   OTLP_TRACES_PROXY_PATH,
   LOCAL_CUSTOM_CC_SWITCH_METRICS_PATH,
   LOCAL_CUSTOM_CC_SWITCH_LOGS_PATH,
   LOCAL_CUSTOM_CONTEXT_RULES_PATH,
+  LOCAL_CUSTOM_OPTICAL_TELEMETRY_PATH,
 ]);
 
 // HttpRouter.serve builds routes privately; provide the server-wide TracerDisabledWhen to the served layer.

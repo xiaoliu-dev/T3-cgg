@@ -1,0 +1,456 @@
+/* T3-agy Optical Studio dual-theme design tokens and component styles (MIT original). */
+
+:root {
+  /* Stage 1: Unified Execution Card (Light mode) */
+  --optical-card-bg: #f8f9fc;
+  --optical-card-border: rgba(15, 23, 42, 0.09);
+  --optical-card-border-hover: rgba(15, 23, 42, 0.16);
+  --optical-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --optical-card-row-hover: rgba(15, 23, 42, 0.04);
+  --optical-card-divider: rgba(15, 23, 42, 0.07);
+  --optical-step-done: #16a34a;
+  --optical-step-running: #4f46e5;
+  --optical-step-failed: #dc2626;
+  --optical-step-pending: rgba(15, 23, 42, 0.32);
+  --optical-step-text: #475569;
+  --optical-ring-track: rgba(15, 23, 42, 0.14);
+  --optical-ring-fill: #3b82f6;
+
+  /* Stage 2: Composer Surface & Optical Thinking Beam (Light mode) */
+  --optical-composer-bg: rgba(255, 255, 255, 0.94);
+  --optical-composer-border-a: rgba(234, 179, 8, 0.38);
+  --optical-composer-border-b: rgba(99, 102, 241, 0.32);
+  --optical-composer-border-c: rgba(15, 23, 42, 0.12);
+  --optical-composer-mesh: rgba(71, 85, 105, 0.12);
+  --optical-beam-amber: rgba(245, 158, 11, 0.14);
+  --optical-beam-blue: rgba(59, 130, 246, 0.22);
+  --optical-beam-violet: rgba(139, 92, 246, 0.2);
+  --optical-beam-dot: rgba(79, 70, 229, 0.26);
+
+  /* Stage 3: Model Popover & Effort Gradient Slider (Light mode) */
+  --optical-popover-bg: rgba(255, 255, 255, 0.97);
+  --optical-popover-border: rgba(15, 23, 42, 0.11);
+  --optical-popover-shadow: 0 12px 36px rgba(15, 23, 42, 0.14);
+  --optical-row-active: rgba(15, 23, 42, 0.065);
+  --optical-row-hover: rgba(15, 23, 42, 0.045);
+  --optical-slider-start: #4f46e5;
+  --optical-slider-mid: #7c3aed;
+  --optical-slider-end: #a855f7;
+  --optical-slider-track: #e6e8f0;
+  --optical-slider-glow: rgba(124, 58, 237, 0.28);
+  --optical-slider-label: #6d28d9;
+
+  /* Stage 4: Four-Pill Telemetry Palette (Light mode) */
+  --optical-pill-speed-fg: #2563eb;
+  --optical-pill-speed-hover: rgba(37, 99, 235, 0.09);
+  --optical-pill-cache-fg: #059669;
+  --optical-pill-cache-hover: rgba(16, 185, 129, 0.1);
+  --optical-pill-context-fg: #7c3aed;
+  --optical-pill-context-hover: rgba(124, 58, 237, 0.1);
+  --optical-pill-quota-fg: #d97706;
+  --optical-pill-quota-hover: rgba(217, 119, 6, 0.11);
+}
+
+html.dark {
+  /* Stage 1: Unified Execution Card (Dark mode - quiet low-glare obsidian) */
+  --optical-card-bg: rgba(17, 19, 24, 0.86);
+  --optical-card-border: rgba(255, 255, 255, 0.085);
+  --optical-card-border-hover: rgba(255, 255, 255, 0.15);
+  --optical-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --optical-card-row-hover: rgba(255, 255, 255, 0.04);
+  --optical-card-divider: rgba(255, 255, 255, 0.07);
+  --optical-step-done: rgba(74, 222, 128, 0.78);
+  --optical-step-running: #818cf8;
+  --optical-step-failed: #f87171;
+  --optical-step-pending: rgba(255, 255, 255, 0.3);
+  --optical-step-text: #9ea6b5;
+  --optical-ring-track: rgba(255, 255, 255, 0.16);
+  --optical-ring-fill: #60a5fa;
+
+  /* Stage 2: Composer Surface & Optical Thinking Beam (Dark mode) */
+  --optical-composer-bg: rgba(21, 23, 30, 0.94);
+  --optical-composer-border-a: rgba(245, 158, 11, 0.45);
+  --optical-composer-border-b: rgba(129, 140, 248, 0.35);
+  --optical-composer-border-c: rgba(255, 255, 255, 0.11);
+  --optical-composer-mesh: rgba(226, 232, 240, 0.16);
+  --optical-beam-amber: rgba(251, 146, 60, 0.18);
+  --optical-beam-blue: rgba(56, 189, 248, 0.28);
+  --optical-beam-violet: rgba(139, 92, 246, 0.28);
+  --optical-beam-dot: rgba(224, 231, 255, 0.38);
+
+  /* Stage 3: Model Popover & Effort Gradient Slider (Dark mode) */
+  --optical-popover-bg: rgba(20, 21, 26, 0.97);
+  --optical-popover-border: rgba(255, 255, 255, 0.1);
+  --optical-popover-shadow: 0 16px 44px rgba(0, 0, 0, 0.56);
+  --optical-row-active: rgba(255, 255, 255, 0.085);
+  --optical-row-hover: rgba(255, 255, 255, 0.055);
+  --optical-slider-start: #4338ca;
+  --optical-slider-mid: #7c3aed;
+  --optical-slider-end: #c084fc;
+  --optical-slider-track: #1d1f2a;
+  --optical-slider-glow: rgba(139, 92, 246, 0.52);
+  --optical-slider-label: #a5b4fc;
+
+  /* Stage 4: Four-Pill Telemetry Palette (Dark mode) */
+  --optical-pill-speed-fg: #60a5fa;
+  --optical-pill-speed-hover: rgba(59, 130, 246, 0.15);
+  --optical-pill-cache-fg: #34d399;
+  --optical-pill-cache-hover: rgba(16, 185, 129, 0.15);
+  --optical-pill-context-fg: #c084fc;
+  --optical-pill-context-hover: rgba(168, 85, 247, 0.16);
+  --optical-pill-quota-fg: #fbbf24;
+  --optical-pill-quota-hover: rgba(245, 158, 11, 0.15);
+}
+
+/* Stage 1: Unified Execution Card */
+.optical-exec-card {
+  background: var(--optical-card-bg);
+  border: 1px solid var(--optical-card-border);
+  border-radius: 10px;
+  box-shadow: var(--optical-card-shadow);
+  transition: border-color 150ms ease;
+}
+
+.optical-exec-card:hover {
+  border-color: var(--optical-card-border-hover);
+}
+
+.optical-exec-step-text {
+  color: var(--optical-step-text);
+}
+
+.optical-exec-row {
+  transition: background-color 120ms ease;
+}
+
+.optical-exec-row:hover {
+  background-color: var(--optical-card-row-hover);
+}
+
+[data-local-custom-desktop] [data-work-layout="group-content"]:has([data-optical-execution-card]) {
+  padding-block: 0.25rem;
+}
+
+[data-local-custom-desktop]
+  [data-work-layout="group-content"]
+  [data-optical-execution-card]
+  [data-work-entry-id] {
+  padding-inline: 0;
+  box-shadow: none !important;
+}
+
+[data-local-custom-desktop]
+  [data-work-layout="group-content"]
+  [data-optical-execution-card]
+  [data-work-line] {
+  min-height: 1.5rem;
+}
+
+/* Stage 2: Optical Frosted Prism Composer Card */
+[data-optical-composer-card="true"] {
+  position: relative;
+  border-radius: 14px !important;
+  background: var(--optical-composer-bg) !important;
+  border: 1px solid transparent !important;
+  background-clip: padding-box !important;
+  box-shadow:
+    0 2px 16px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+html.dark [data-optical-composer-card="true"] {
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Subtle prismatic 1px border (warm amber left -> soft indigo -> neutral right) */
+[data-optical-composer-card="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 15px;
+  background: linear-gradient(
+    115deg,
+    var(--optical-composer-border-a) 0%,
+    var(--optical-composer-border-b) 38%,
+    var(--optical-composer-border-c) 76%,
+    var(--optical-composer-border-c) 100%
+  );
+  pointer-events: none;
+}
+
+/* Stage 2: Arched halftone dot-grid optical thinking beam */
+@keyframes optical-beam-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: translateY(1px) scaleX(0.99);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(0) scaleX(1.01);
+  }
+}
+
+@keyframes optical-beam-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.optical-beam-wash {
+  background:
+    radial-gradient(62% 110% at 50% 100%, var(--optical-beam-blue) 0%, transparent 72%),
+    radial-gradient(38% 95% at 18% 100%, var(--optical-beam-amber) 0%, transparent 70%),
+    radial-gradient(42% 95% at 82% 100%, var(--optical-beam-violet) 0%, transparent 72%);
+  background-size: 130% 100%;
+  animation:
+    optical-beam-breathe 2.8s ease-in-out infinite,
+    optical-beam-shimmer 5.5s ease-in-out infinite;
+}
+
+.optical-beam-dots {
+  background-image: radial-gradient(var(--optical-beam-dot) 1.15px, transparent 1.15px);
+  background-size: 5px 5px;
+  mask-image: radial-gradient(76% 105% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.55) 48%, transparent 86%);
+  -webkit-mask-image: radial-gradient(
+    76% 105% at 50% 100%,
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 48%,
+    transparent 86%
+  );
+  animation: optical-beam-breathe 2.8s ease-in-out infinite;
+}
+
+.optical-beam-edge {
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    var(--optical-beam-amber) 20%,
+    var(--optical-beam-blue) 50%,
+    var(--optical-beam-violet) 80%,
+    transparent 96%
+  );
+}
+
+/* Stage 2: Pixel companions */
+.optical-pet-sprite {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18));
+  transition: transform 160ms ease;
+}
+
+html.dark .optical-pet-sprite {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.52));
+}
+
+@keyframes optical-pet-idle {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-0.8px) scaleY(1.02);
+  }
+}
+
+@keyframes optical-pet-work {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+  75% {
+    transform: translateY(-2px) rotate(2deg);
+  }
+}
+
+@keyframes optical-pet-hop {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  35% {
+    transform: translateY(-6px) scaleY(1.07);
+  }
+  70% {
+    transform: translateY(0) scaleY(0.94);
+  }
+}
+
+@keyframes optical-pet-float {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translateY(-3.5px);
+    opacity: 1;
+  }
+}
+
+.optical-pet-idle-a {
+  animation: optical-pet-idle 3.2s ease-in-out infinite;
+}
+
+.optical-pet-idle-b {
+  animation: optical-pet-idle 3.2s ease-in-out 900ms infinite;
+}
+
+.optical-pet-work-a {
+  animation: optical-pet-work 820ms ease-in-out infinite;
+}
+
+.optical-pet-work-b {
+  animation: optical-pet-work 820ms ease-in-out 220ms infinite;
+}
+
+.optical-pet-hop {
+  animation: optical-pet-hop 620ms cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+.optical-pet-hop-delay {
+  animation: optical-pet-hop 620ms cubic-bezier(0.22, 1, 0.36, 1) 120ms 2;
+}
+
+.optical-pet-alert {
+  animation: optical-pet-work 460ms ease-in-out infinite;
+}
+
+.optical-pet-float {
+  animation: optical-pet-float 1.35s ease-in-out infinite;
+}
+
+/* Stage 3: Optical Model Popover & Chunky Starry Purple-Blue Effort Slider */
+.optical-model-popover {
+  background: var(--optical-popover-bg) !important;
+  border: 1px solid var(--optical-popover-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--optical-popover-shadow) !important;
+  backdrop-filter: blur(18px);
+}
+
+.optical-effort-label {
+  color: var(--optical-slider-label);
+}
+
+.optical-effort-track {
+  background: var(--optical-slider-track);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+.optical-effort-fill {
+  background: linear-gradient(
+    90deg,
+    var(--optical-slider-start) 0%,
+    var(--optical-slider-mid) 52%,
+    var(--optical-slider-end) 100%
+  );
+  box-shadow: 0 0 18px var(--optical-slider-glow);
+}
+
+/* Starlight shimmer dots inside the glowing purple gradient bar */
+.optical-effort-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.9) 1px, transparent 1.2px),
+    radial-gradient(rgba(255, 255, 255, 0.55) 0.8px, transparent 1px);
+  background-size: 22px 14px, 13px 11px;
+  background-position: 4px 3px, 11px 8px;
+  opacity: 0.6;
+}
+
+.optical-effort-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 0;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.36),
+    0 0 10px rgba(255, 255, 255, 0.45);
+  transition: transform 120ms ease;
+}
+
+.optical-effort-range:hover::-webkit-slider-thumb {
+  transform: scale(1.06);
+}
+
+.optical-effort-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 0;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.36),
+    0 0 10px rgba(255, 255, 255, 0.45);
+}
+
+/* Stage 4: Compact crisp telemetry pills inside composer bar */
+.optical-telemetry-pill {
+  background: transparent;
+  transition: background-color 120ms ease, opacity 120ms ease;
+}
+
+.optical-telemetry-pill[data-tone="speed"] {
+  color: var(--optical-pill-speed-fg);
+}
+.optical-telemetry-pill[data-tone="speed"]:hover {
+  background: var(--optical-pill-speed-hover);
+}
+
+.optical-telemetry-pill[data-tone="cache"] {
+  color: var(--optical-pill-cache-fg);
+}
+.optical-telemetry-pill[data-tone="cache"]:hover {
+  background: var(--optical-pill-cache-hover);
+}
+
+.optical-telemetry-pill[data-tone="context"] {
+  color: var(--optical-pill-context-fg);
+}
+.optical-telemetry-pill[data-tone="context"]:hover {
+  background: var(--optical-pill-context-hover);
+}
+
+.optical-telemetry-pill[data-tone="quota"] {
+  color: var(--optical-pill-quota-fg);
+}
+.optical-telemetry-pill[data-tone="quota"]:hover {
+  background: var(--optical-pill-quota-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .optical-exec-card,
+  .optical-exec-row,
+  .optical-pet-sprite {
+    transition: none;
+  }
+  .optical-beam-wash,
+  .optical-beam-dots,
+  .optical-pet-idle-a,
+  .optical-pet-idle-b,
+  .optical-pet-work-a,
+  .optical-pet-work-b,
+  .optical-pet-hop,
+  .optical-pet-hop-delay,
+  .optical-pet-alert,
+  .optical-pet-float {
+    animation: none;
+  }
+}

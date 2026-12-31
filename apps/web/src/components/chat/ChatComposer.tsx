@@ -141,6 +141,9 @@ import {
 } from "./composerContextUndo";
 import { ComposerBanner } from "./ComposerBanner";
 import { ComposerSurface } from "./ComposerSurface";
+import { OpticalComposerBeam, OpticalComposerMesh } from "../optical/OpticalComposerBeam";
+import { PixelCompanions } from "../optical/PixelCompanions";
+import { useOpticalPreference } from "../optical/opticalPreferences";
 import { CollapsedComposerPromptPreview } from "./CollapsedComposerPromptPreview";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./ComposerBannerStack";
 import {
@@ -3659,8 +3662,35 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     ? (providerStatuses.find((provider) => provider.instanceId === runningUsageModel.instanceId) ??
       null)
     : selectedProviderStatus;
+  const showOpticalFooter = useOpticalPreference("telemetryBar");
+  const useOpticalComposerCard = showOpticalFooter && desktopComposer;
+  const inlineOpticalTelemetry = useOpticalComposerCard ? (
+    <LocalComposerUsage
+      footerMenuOpen={footerMenuPosition !== null}
+      environmentId={environmentId}
+      threadRef={routeKind === "server" ? routeThreadRef : null}
+      cwd={gitCwd}
+      isRunning={phase === "running"}
+      contextWindow={props.contextWindow ?? null}
+      turnSpeed={props.turnSpeed ?? null}
+      providers={providerStatuses}
+      selectedProvider={multipleModelSelections === null ? usageProvider : null}
+      model={runningUsageModel?.model ?? selectedModel}
+      executionModeLabel={
+        getLocalExecutionModeSpec(
+          deriveLocalExecutionMode(props.interactionMode ?? "default", compatibleRuntimeMode),
+          isLocalZh,
+        ).title
+      }
+      draftAttachmentCount={composerImages.length + composerFiles.length}
+      draftChars={prompt.length}
+      onCompact={
+        phase !== "running" && routeKind === "server" ? compactThreadContextStable : null
+      }
+    />
+  ) : null;
   const expandedComposerControls =
-    LOCAL_CUSTOM_DESKTOP && desktopComposer ? (
+    !useOpticalComposerCard && LOCAL_CUSTOM_DESKTOP && desktopComposer ? (
       <div
         data-chat-composer-controls="footer"
         data-chat-composer-footer-controls="true"
@@ -3933,22 +3963,48 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         />
       ) : null}
       <div className="relative">
+        <OpticalComposerBeam
+          active={
+            props.phase === "running" ||
+            props.isSendBusy ||
+            props.canInterrupt ||
+            props.isPreparingWorktree
+          }
+        />
+        <PixelCompanions
+          isWorking={
+            props.phase === "running" ||
+            props.isSendBusy ||
+            props.canInterrupt ||
+            props.isPreparingWorktree
+          }
+          isTyping={prompt.trim().length > 0}
+          needsAttention={
+            props.activePendingApproval !== null ||
+            props.pendingUserInputs.length > 0 ||
+            props.environmentUnavailable !== null
+          }
+        />
         <ComposerSurface.Main
           ref={composerMainSurfaceRef}
           data-inline-resting-controls="true"
+          data-optical-composer-card={useOpticalComposerCard ? "true" : undefined}
           className={cn(
             composerProviderState.composerFrameClassName,
             desktopComposer &&
               "bg-(--chat-composer-glass-surface) shadow-composer after:block dark:shadow-none",
           )}
         >
+          {useOpticalComposerCard ? <OpticalComposerMesh /> : null}
           <div
             ref={composerSurfaceRef}
             data-chat-composer-surface="true"
-            data-local-composer-footer={LOCAL_CUSTOM_DESKTOP && desktopComposer ? "" : undefined}
+            data-local-composer-footer={
+              !useOpticalComposerCard && LOCAL_CUSTOM_DESKTOP && desktopComposer ? "" : undefined
+            }
             data-chat-composer-mobile-collapsed={isComposerCollapsedMobile ? "true" : "false"}
             style={
-              LOCAL_CUSTOM_DESKTOP && desktopComposer
+              !useOpticalComposerCard && LOCAL_CUSTOM_DESKTOP && desktopComposer
                 ? {
                     display: "grid",
                     gridTemplateColumns: "minmax(0, 1fr) auto",
@@ -4284,8 +4340,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             {isComposerCollapsedMobile && speechInput.state.phase === "idle" ? null : (
               <div
                 data-chat-composer-footer="true"
+                onContextMenu={
+                  useOpticalComposerCard
+                    ? (event) => {
+                        event.preventDefault();
+                        setFooterMenuPosition({ x: event.clientX, y: event.clientY });
+                      }
+                    : undefined
+                }
                 style={
-                  LOCAL_CUSTOM_DESKTOP && desktopComposer
+                  !useOpticalComposerCard && LOCAL_CUSTOM_DESKTOP && desktopComposer
                     ? {
                         gridColumn: "2",
                         gridRow: "3",
@@ -4294,17 +4358,26 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     : undefined
                 }
                 className={cn(
-                  "flex min-w-0 flex-nowrap items-center overflow-visible",
-                  LOCAL_CUSTOM_DESKTOP && desktopComposer
+                  "relative z-10 flex min-w-0 flex-nowrap items-center gap-2 overflow-visible",
+                  !useOpticalComposerCard && LOCAL_CUSTOM_DESKTOP && desktopComposer
                     ? "p-0"
-                    : cn("px-2 pb-2", pendingUserInputs.length > 0 && "pt-2"),
+                    : cn("px-2.5 pb-2", pendingUserInputs.length > 0 && "pt-2"),
                   showMobilePendingAnswerActions &&
                     speechInput.state.phase === "idle" &&
                     "hidden sm:flex",
                 )}
               >
                 {!attachmentInBody && composerAttachButton && !dictationTakesFooter ? (
-                  <div className="me-2">{composerAttachButton}</div>
+                  <div className="shrink-0">{composerAttachButton}</div>
+                ) : null}
+                {useOpticalComposerCard ? (
+                  <div
+                    ref={attachExpandedComposerControls}
+                    data-chat-composer-model-row=""
+                    className="flex min-w-0 shrink items-center gap-1"
+                  >
+                    {composerControls}
+                  </div>
                 ) : null}
                 <div
                   data-chat-composer-actions="right"
@@ -4312,8 +4385,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   data-chat-composer-primary-actions-compact={
                     isComposerPrimaryActionsCompact ? "true" : "false"
                   }
-                  className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2"
+                  className="ms-auto flex min-w-0 flex-nowrap items-center justify-end gap-2"
                 >
+                  {useOpticalComposerCard ? inlineOpticalTelemetry : null}
                   {desktopComposer ? null : expandedComposerControls}
                   <ComposerFooterPrimaryActions
                     // Stop state belongs to one thread; the composer stays mounted across threads.

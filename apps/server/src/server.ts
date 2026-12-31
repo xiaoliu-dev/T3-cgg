@@ -887,6 +887,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerLocalCustomCcSwitchMetricsRoute,
     ServerHttp.layerLocalCustomCcSwitchLogsRoute,
     ServerHttp.layerLocalCustomContextRulesRoute,
+    ServerHttp.layerLocalCustomOpticalTelemetryRoute,
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
     GuestHttp.layer,

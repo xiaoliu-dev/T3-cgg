@@ -121,6 +121,7 @@ import {
   type LocalReplyStyle,
   type LocalToolCallPreviewMode,
 } from "./LocalChatSettingsPreviews";
+import { OpticalSettingsSection } from "../optical/OpticalSettingsSection";
 import { Switch } from "../ui/switch";
 import { ScopedSwitch } from "./ScopedSwitch";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -1536,6 +1537,10 @@ export function ChatSettingsPanel() {
       <SettingsSection id="activity" title={gt("Activity")}>
         <ToolCallVisibilityRow />
         {LOCAL_CUSTOM_DESKTOP ? <LocalReplySettings /> : null}
+      </SettingsSection>
+
+      <SettingsSection id="t3-agy-optical" title="T3-agy Optical">
+        <OpticalSettingsSection />
       </SettingsSection>
 
       <SettingsSection id="screen-reader" title={gt("Screen reader")}>

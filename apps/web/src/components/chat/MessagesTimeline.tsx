@@ -33,6 +33,7 @@ import {
   useLocalTranscriptView,
 } from "../../localCustom";
 import { desktopText, useIsZhLocale } from "../../localCustomI18n";
+import { useOpticalPreference } from "../optical/opticalPreferences";
 
 const NOOP_USE_ARTIFACT_TEMPLATE = () => {};
 const EMPTY_PENDING_APPROVALS: ReadonlyArray<PendingApproval> = [];
@@ -688,6 +689,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   }
 
   const preferredToolCallVisibility = useClientSettings((settings) => settings.toolCallVisibility);
+  const opticalExecutionCard = useOpticalPreference("executionCard");
   const [view] = useLocalTranscriptView();
   const [showStepCount] = useLocalShowStepCount();
   const effectiveShowStepCount = LOCAL_CUSTOM_DESKTOP ? showStepCount : true;
@@ -844,6 +846,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     localSummary: liveSummaryId === null ? undefined : summaryExpanded ? "expanded" : "collapsed",
     showStepCount: effectiveShowStepCount,
     revealedMessageId,
+    opticalExecutionCard,
   });
   const rows = useStableRows(rawRows, listIdentityKey);
   const matchedApprovalRequestIds = new Set<string>();
@@ -2032,6 +2035,7 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
               groupedEntries={row.groupedEntries}
               isExpandedToolGroup={row.isExpandedToolGroup}
               displayLabel={row.displayLabel}
+              opticalCard={row.opticalCard}
             />
           ) : null}
           {row.kind === "work-live" ? <LiveWorkEntryTimelineRow row={row} /> : null}

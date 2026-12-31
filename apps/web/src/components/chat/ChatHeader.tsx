@@ -11,7 +11,10 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { T, useGT, Var } from "gt-react";
-import { ChevronDownIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { BarChart3Icon, ChevronDownIcon } from "lucide-react";
+import { useIsZhLocale } from "~/localCustomI18n";
+import { useOpticalPreference } from "../optical/opticalPreferences";
 import {
   memo,
   useEffect,
@@ -91,6 +94,8 @@ export const ChatHeader = memo(function ChatHeader({
   onFindInThread,
 }: ChatHeaderProps) {
   const gt = useGT();
+  const isZh = useIsZhLocale();
+  const showOpticalDashboardButton = useOpticalPreference("telemetryBar");
   const activeProjectName = activeProject?.isScratch ? gt("No project") : activeProject?.title;
   const activeProjectCwd = activeProject?.workspaceRoot ?? null;
   const interfaceFont = useClientSettings((settings) => settings.fontFamilySans);
@@ -466,6 +471,16 @@ export const ChatHeader = memo(function ChatHeader({
           ) : null}
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
+      {showOpticalDashboardButton ? (
+        <Link
+          to="/usage"
+          data-optical-header-dashboard-btn="true"
+          className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border hover:bg-muted/70 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <BarChart3Icon aria-hidden="true" className="size-3.5 shrink-0" />
+          <span>{isZh ? "用量统计大盘" : "Usage Dashboard"}</span>
+        </Link>
+      ) : null}
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
     </div>
   );

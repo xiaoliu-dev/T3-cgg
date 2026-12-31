@@ -3,7 +3,7 @@ import * as Schema from "effect/Schema";
 import { isElectron } from "./env";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 
-export const LOCAL_CUSTOM_DESKTOP = isElectron && import.meta.env.VITE_T3_LOCAL_CUSTOM === "1";
+export const LOCAL_CUSTOM_DESKTOP = import.meta.env.VITE_T3_LOCAL_CUSTOM === "1";
 export const LOCAL_DESKTOP_ZOOM_CHANGE = "t3:local-desktop-zoom-change";
 
 export function readLocalDesktopZoomFactor(): number {

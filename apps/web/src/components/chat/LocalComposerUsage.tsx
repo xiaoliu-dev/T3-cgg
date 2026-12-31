@@ -40,6 +40,8 @@ import {
   LocalCcSwitchStatsCard,
 } from "./LocalCcSwitchStatsView";
 import { useLocalCcSwitchMetrics } from "./useLocalCcSwitchMetrics";
+import { OpticalTelemetryBar } from "../optical/OpticalTelemetryBar";
+import { useOpticalPreference } from "../optical/opticalPreferences";
 
 const LIVE_SPEED_TICK_MS = 500;
 const COMPOSER_FOOTER_VISIBILITY_STORAGE_KEY = "t3:local-custom:composer-footer-items:v1";
@@ -288,6 +290,7 @@ export function LocalComposerUsage({
   );
   const compactMode = useLocalComposerFooterVisibilityStore((state) => state.compactMode);
   const footerVisibility = useLocalComposerFooterVisibilityStore((state) => state.visibility);
+  const opticalTelemetryEnabled = useOpticalPreference("telemetryBar");
   const [isRefreshingQuota, setIsRefreshingQuota] = useState(false);
   const [openQuotaTooltipKey, setOpenQuotaTooltipKey] = useState<string | null>(null);
   const { snapshot: ccSwitchMetrics, refresh: refreshMetrics } = useLocalCcSwitchMetrics({
@@ -379,6 +382,27 @@ export function LocalComposerUsage({
     }
   }
   const hasCompactSecondaryMetrics = showSpeed || displayedGroups.length > 0 || showLogs;
+
+  if (opticalTelemetryEnabled) {
+    return (
+      <div
+        data-local-composer-usage
+        className="flex min-w-0 flex-1 flex-nowrap items-center gap-x-2 overflow-x-auto whitespace-nowrap text-2xs text-muted-foreground tabular-nums [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0"
+      >
+        <OpticalTelemetryBar
+          threadId={threadRef?.threadId ?? null}
+          speed={effectiveSpeed}
+          contextWindow={contextWindow}
+          quotaGroups={displayedGroups}
+          isRefreshingQuota={isRefreshingQuota}
+          onRefreshQuota={() => {
+            void handleManualQuotaRefresh();
+          }}
+          onCompact={onCompact}
+        />
+      </div>
+    );
+  }
 
   return (
     <div

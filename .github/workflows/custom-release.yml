@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   version:
-    if: github.ref == 'refs/heads/main' && github.repository == 'FTLLOVE/T3-ClaudeCode'
+    if: (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && github.repository == 'xiaoliu-dev/T3-agy'
     runs-on: ubuntu-latest
     outputs:
       number: ${{ steps.id.outputs.number }}
@@ -31,7 +31,6 @@ jobs:
       matrix:
         include:
           - { os: windows-2025, platform: win, arch: x64, target: nsis, ext: exe }
-          - { os: macos-26, platform: mac, arch: arm64, target: dmg, ext: dmg }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env:
@@ -55,7 +54,7 @@ jobs:
         run: vp install --frozen-lockfile --filter=t3... --filter=@t3tools/web... --filter=@t3tools/desktop... --filter=@t3tools/scripts... --filter=@t3tools/monorepo
       - name: Check chat preferences and progress
         working-directory: apps/web
-        run: vp test run src/components/chat/LocalClaudeCodeUx.test.ts src/components/chat/LocalTimelineTaskCard.test.ts src/components/chat/localTaskProgressPrefs.test.ts src/lib/composerContextRecords.test.ts
+        run: vp test run src/components/optical/OpticalExecutionCard.test.ts src/components/chat/LocalClaudeCodeUx.test.ts src/components/chat/LocalTimelineTaskCard.test.ts src/components/chat/localTaskProgressPrefs.test.ts src/lib/composerContextRecords.test.ts
       - name: Cache Windows resource monitor
         if: runner.os == 'Windows'
         id: monitor
@@ -79,18 +78,18 @@ jobs:
           files=(release/*.${{ matrix.ext }})
           test "${#files[@]}" = 1 && test -s "${files[0]}" || exit 1
           mkdir deliver
-          cp "${files[0]}" "deliver/T3-Code-Custom-$VERSION-${{ matrix.platform }}-${{ matrix.arch }}.${{ matrix.ext }}"
+          cp "${files[0]}" "deliver/T3-agy-$VERSION-${{ matrix.platform }}-${{ matrix.arch }}.${{ matrix.ext }}"
       - name: Check Windows installation and executable
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $installer = (Get-ChildItem deliver/*.exe).FullName
-          $dest = Join-Path $env:RUNNER_TEMP 'T3Custom'
+          $dest = Join-Path $env:RUNNER_TEMP 'T3Agy'
           $proc = Start-Process -FilePath $installer -ArgumentList '/S',"/D=$dest" -Wait -PassThru
           if ($proc.ExitCode -ne 0) { throw "Installer exited $($proc.ExitCode)" }
-          $exe = Join-Path $dest 't3-claudecode.exe'
+          $exe = Join-Path $dest 'T3-agy.exe'
           if (!(Test-Path $exe)) {
-            $installed = @(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Filter t3-claudecode.exe -File -Recurse)
+            $installed = @(Get-ChildItem "$env:LOCALAPPDATA/Programs" -Filter T3-agy.exe -File -Recurse)
             if ($installed.Count -ne 1) { throw 'Cannot identify the installed executable' }
             $exe = $installed[0].FullName
             $dest = $installed[0].DirectoryName
@@ -123,7 +122,7 @@ jobs:
           pattern: desktop-*
           merge-multiple: true
           path: deliver
-      - name: Publish verified pair
+      - name: Publish verified Windows installer
         working-directory: deliver
         env:
           GH_TOKEN: ${{ github.token }}
@@ -132,19 +131,16 @@ jobs:
         run: |
           set -euo pipefail
           tag="v$VERSION"
-          win="T3-Code-Custom-$VERSION-win-x64.exe"
-          mac="T3-Code-Custom-$VERSION-mac-arm64.dmg"
-          test -s "$win" && test -s "$mac" || exit 1
-          sha256sum "$win" "$mac" > SHA256SUMS.txt
+          win="T3-agy-$VERSION-win-x64.exe"
+          test -s "$win" || exit 1
+          sha256sum "$win" > SHA256SUMS.txt
           if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
           cat > notes.md <<'NOTES'
-          **Windows x64** · EXE ｜ **Apple 芯片 Mac / Apple silicon** · DMG
+          **T3-agy · Windows x64 EXE**
 
-          非官方定制版，安装前请核对 SHA-256。无商业代码签名或 Apple 公证，系统可能拦截。请备份原有数据，使用自己的模型账号。Windows 版使用原生后端，未附带 WSL 运行时。
+          基于 T3-ClaudeCode 的开源桌面定制版，包含统一执行步骤卡片、输入框微光与像素宠物、选模型渐变思考滑块、四项指标胶囊与全屏光学统计大盘。安装前请备份原有数据目录。
 
-          Unofficial build. Verify SHA-256 before installation. No publisher signature or Apple notarization. Your OS may block launch. Back up your data and sign in to your own providers. Windows uses the native backend without a bundled WSL runtime.
-
-          [中文指南](https://github.com/FTLLOVE/T3-ClaudeCode#readme) · [English guide](https://github.com/FTLLOVE/T3-ClaudeCode/blob/main/README.en.md) · [更新日志 / Changelog](https://github.com/FTLLOVE/T3-ClaudeCode/blob/main/CHANGELOG.md)
+          [项目主页](https://github.com/xiaoliu-dev/T3-agy)
           NOTES
           {
             echo ""
@@ -152,4 +148,4 @@ jobs:
             echo ""
             gh api "repos/$GH_REPO/commits/$GITHUB_SHA" --jq '.commit.message'
           } >> notes.md
-          gh release create "$tag" "$win" "$mac" SHA256SUMS.txt --target "$GITHUB_SHA" --title "T3-ClaudeCode $VERSION · Windows x64 / Mac arm64" --notes-file notes.md --latest
+          gh release create "$tag" "$win" SHA256SUMS.txt --target "$GITHUB_SHA" --title "T3-agy $VERSION · Windows x64" --notes-file notes.md --latest

@@ -71,6 +71,8 @@ import {
 import { retainedModelWhileProviderLocked } from "./ProviderModelPicker.logic";
 import { type TraitsSelectionInput, useTraitsSelection } from "./TraitsPicker";
 import { findCachedCcSwitchModelStat } from "./useLocalCcSwitchMetrics";
+import { OpticalEffortSlider } from "../optical/OpticalEffortSlider";
+import { useOpticalPreference } from "../optical/opticalPreferences";
 
 type SelectDescriptor = Extract<ProviderOptionDescriptor, { type: "select" }>;
 type BooleanDescriptor = Extract<ProviderOptionDescriptor, { type: "boolean" }>;
@@ -460,6 +462,7 @@ export const LocalClaudeModelPicker = memo(function LocalClaudeModelPicker(props
   instanceIndicatorBackground?: string;
 }) {
   const gt = useGT();
+  const useOpticalSlider = useOpticalPreference("modelEffortSlider");
   const composerMenuProps = useComposerMenuProps();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const isOpen = props.open ?? uncontrolledOpen;
@@ -816,8 +819,8 @@ export const LocalClaudeModelPicker = memo(function LocalClaudeModelPicker(props
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Positioner
           side="top"
-          align="end"
-          sideOffset={6}
+          align={useOpticalSlider ? "start" : "end"}
+          sideOffset={8}
           className="z-[130] overflow-visible transition-transform data-instant:transition-none"
           data-slot="local-claude-model-positioner"
           render={renderClosingPositioner}
@@ -826,13 +829,69 @@ export const LocalClaudeModelPicker = memo(function LocalClaudeModelPicker(props
             initialFocus={searchInputRef}
             {...composerMenuProps}
             data-local-claude-model-picker="true"
-            className="relative w-[292px] max-w-[calc(100vw-24px)] origin-(--transform-origin) overflow-visible outline-none transition-[scale,opacity] will-change-[scale] [-webkit-app-region:no-drag] data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0"
+            className={cn(
+              "relative max-w-[calc(100vw-24px)] origin-(--transform-origin) overflow-visible outline-none transition-[scale,opacity] will-change-[scale] [-webkit-app-region:no-drag] data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0",
+              useOpticalSlider ? "w-[312px]" : "w-[292px]",
+            )}
           >
-            <div className={cn("relative overflow-visible p-1.5", POPOVER_SURFACE_CLASS)}>
+            <div
+              className={cn(
+                "relative overflow-visible p-2",
+                useOpticalSlider ? "optical-model-popover" : POPOVER_SURFACE_CLASS,
+              )}
+            >
+              {useOpticalSlider ? (
+                <div className="mb-1.5 flex items-center justify-between px-1.5 pt-0.5">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {gt("Models")}
+                  </span>
+                  {visibleEntries.length > 1 ? (
+                    <div className="flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        aria-label={gt("All")}
+                        aria-pressed={providerFilter === "all"}
+                        title={gt("All")}
+                        onClick={() => setProviderFilter("all")}
+                        className={cn(PROVIDER_FILTER_CLASS, "size-6")}
+                      >
+                        <LayoutGridIcon aria-hidden="true" className="size-3.5" />
+                      </button>
+                      {visibleEntries.map((entry) => {
+                        const selected = providerFilter === entry.instanceId;
+                        return (
+                          <button
+                            key={entry.instanceId}
+                            type="button"
+                            aria-label={entry.displayName}
+                            aria-pressed={selected}
+                            title={entry.displayName}
+                            onClick={() => setProviderFilter(entry.instanceId)}
+                            className={cn(PROVIDER_FILTER_CLASS, "size-6")}
+                          >
+                            <ProviderInstanceIcon
+                              instanceId={entry.instanceId}
+                              driverKind={entry.driverKind}
+                              displayName={entry.displayName}
+                              accentColor={entry.accentColor}
+                              acpRegistryAgentId={entry.acpRegistryAgentId}
+                              acpRegistryIconUrl={entry.acpRegistryIconUrl}
+                              showBadge={shouldShowInstanceBadge(entry, props.instanceEntries)}
+                              size="compact"
+                              iconClassName="size-3.5"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
               {/* Search input */}
               <div
                 onMouseEnter={() => handleSubmenuHover(null)}
-                className="relative mb-1 flex items-center px-1"
+                className="relative mb-1.5 flex items-center px-0.5"
               >
                 <SearchIcon
                   aria-hidden="true"
@@ -885,6 +944,34 @@ export const LocalClaudeModelPicker = memo(function LocalClaudeModelPicker(props
                     </div>
                   )}
                 </div>
+              ) : useOpticalSlider ? (
+                /* Antigravity-inspired single-column model list + bottom glowing effort slider */
+                <>
+                  <div className="flex max-h-[268px] flex-col gap-0.5 overflow-y-auto overscroll-contain pr-0.5">
+                    {filteredMoreModels.length === 0 ? (
+                      <div className="px-3 py-6 text-center text-xs text-muted-foreground">
+                        {gt("No models available")}
+                      </div>
+                    ) : (
+                      filteredMoreModels.map((item) =>
+                        renderModelRow(item, {
+                          showProviderIcon: true,
+                        }),
+                      )
+                    )}
+                  </div>
+
+                  {props.traitsInput ? (
+                    <>
+                      <div className="my-1.5 h-px bg-black/[0.07] dark:bg-white/[0.08]" />
+                      <OpticalEffortSlider
+                        traitsInput={props.traitsInput}
+                        showUsageLink
+                        onUsageNavigate={() => setIsOpen(false)}
+                      />
+                    </>
+                  ) : null}
+                </>
               ) : (
                 /* Main Claude-style menu */
                 <>

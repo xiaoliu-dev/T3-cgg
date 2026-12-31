@@ -71,6 +71,10 @@ import {
   workEntryIconName,
 } from "./TimelineWorkEntryRow.logic";
 import { formatWorkingTimerNow } from "./TimelineWorkGroupRows.logic";
+import {
+  OpticalExecutionCard,
+  type OpticalWorkCardMeta,
+} from "../optical/OpticalExecutionCard";
 
 export const WorkGroupSection = memo(function WorkGroupSection({
   anchorKey,
@@ -78,12 +82,14 @@ export const WorkGroupSection = memo(function WorkGroupSection({
   groupedEntries,
   isExpandedToolGroup,
   displayLabel,
+  opticalCard,
 }: {
   anchorKey: string;
   disclosureAnchorKey?: string;
   groupedEntries: Extract<MessagesTimelineRow, { kind: "work" }>["groupedEntries"];
   isExpandedToolGroup: boolean;
   displayLabel?: string | undefined;
+  opticalCard?: OpticalWorkCardMeta | undefined;
 }) {
   const {
     workspaceRoot,
@@ -102,6 +108,17 @@ export const WorkGroupSection = memo(function WorkGroupSection({
   });
 
   if (nonEmptyEntries.length === 0) return null;
+  if (opticalCard) {
+    return (
+      <OpticalExecutionCard
+        anchorKey={anchorKey}
+        disclosureAnchorKey={disclosureAnchorKey}
+        entries={nonEmptyEntries}
+        meta={opticalCard}
+        workspaceRoot={workspaceRoot}
+      />
+    );
+  }
   if (isExpandedToolGroup && nonEmptyEntries.every((entry) => entry.itemType === "reasoning")) {
     return <ReasoningTraceContent entries={nonEmptyEntries} />;
   }
