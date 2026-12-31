@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ChatComposerProps } from "./ChatComposer";
 import type { PromptUltrathink } from "./TraitsPicker";
 import type { ProviderInstanceEntry } from "../../providerInstances";
@@ -94,6 +95,8 @@ export function ComposerControlsBar(props: {
   onModelPickerOpenChange: (open: boolean) => void;
   modelPickerIconClassName: string | undefined;
   getModelDisabledReason: ChatComposerProps["getModelDisabledReason"];
+  /** Optional Optical 3-zone slot placed between the model pill (left) and execution mode chip (right). */
+  opticalMiddleSlot?: ReactNode | undefined;
 }) {
   const {
     environmentId,
@@ -295,6 +298,20 @@ export function ComposerControlsBar(props: {
         onOpenProviderSetup={onOpenProviderSetup}
       />
     );
+  const executionModeChip =
+    showLocalExecutionModeChip && handleInteractionModeChange ? (
+      <LocalExecutionModeChip
+        actions={props.localCommands}
+        interactionMode={interactionMode}
+        runtimeMode={compatibleRuntimeMode}
+        runtimeModeOptions={compatibleRuntimeModeOptions}
+        size={controlSize}
+        disabled={providerCatalogPending || isSendBusy}
+        onInteractionModeChange={handleInteractionModeChange}
+        onRuntimeModeChange={handleRuntimeModeChange}
+      />
+    ) : null;
+
   return showProviderUnavailable ? (
     <ComposerControl
       type="button"
@@ -312,19 +329,18 @@ export function ComposerControlsBar(props: {
     </ComposerControl>
   ) : (
     <>
-      {showLocalExecutionModeChip && handleInteractionModeChange ? (
-        <LocalExecutionModeChip
-          actions={props.localCommands}
-          interactionMode={interactionMode}
-          runtimeMode={compatibleRuntimeMode}
-          runtimeModeOptions={compatibleRuntimeModeOptions}
-          size={controlSize}
-          disabled={providerCatalogPending || isSendBusy}
-          onInteractionModeChange={handleInteractionModeChange}
-          onRuntimeModeChange={handleRuntimeModeChange}
-        />
-      ) : null}
-      {composerModelPicker}
+      {props.opticalMiddleSlot ? (
+        <>
+          {composerModelPicker}
+          <div className="ms-auto flex min-w-0 shrink-0 items-center">{props.opticalMiddleSlot}</div>
+          {executionModeChip}
+        </>
+      ) : (
+        <>
+          {executionModeChip}
+          {composerModelPicker}
+        </>
+      )}
 
       <>
         {restingBlockDefs.map((def, index) => {

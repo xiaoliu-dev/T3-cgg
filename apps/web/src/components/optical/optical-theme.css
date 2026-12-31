@@ -1,4 +1,4 @@
-/* T3-agy Optical Studio dual-theme design tokens and component styles (MIT original). */
+/* T3-agy Optical Studio dual-theme tokens & styles (Light + Dark). */
 
 :root {
   /* Stage 1: Unified Execution Card (Light mode) */
@@ -17,22 +17,19 @@
   --optical-ring-fill: #3b82f6;
 
   /* Stage 2: Composer Surface & Optical Thinking Beam (Light mode) */
-  --optical-composer-bg: rgba(255, 255, 255, 0.94);
-  --optical-composer-border-a: rgba(234, 179, 8, 0.38);
-  --optical-composer-border-b: rgba(99, 102, 241, 0.32);
-  --optical-composer-border-c: rgba(15, 23, 42, 0.12);
-  --optical-composer-mesh: rgba(71, 85, 105, 0.12);
-  --optical-beam-amber: rgba(245, 158, 11, 0.14);
-  --optical-beam-blue: rgba(59, 130, 246, 0.22);
-  --optical-beam-violet: rgba(139, 92, 246, 0.2);
-  --optical-beam-dot: rgba(79, 70, 229, 0.26);
+  --optical-composer-bg: rgba(255, 255, 255, 0.95);
+  --optical-composer-border-a: rgba(217, 119, 6, 0.34);
+  --optical-composer-border-b: rgba(79, 70, 229, 0.28);
+  --optical-composer-border-c: rgba(15, 23, 42, 0.13);
+  --optical-beam-amber: rgba(245, 158, 11, 0.13);
+  --optical-beam-blue: rgba(59, 130, 246, 0.2);
+  --optical-beam-violet: rgba(139, 92, 246, 0.18);
+  --optical-beam-dot: rgba(79, 70, 229, 0.25);
 
   /* Stage 3: Model Popover & Effort Gradient Slider (Light mode) */
   --optical-popover-bg: rgba(255, 255, 255, 0.97);
-  --optical-popover-border: rgba(15, 23, 42, 0.11);
+  --optical-popover-border: rgba(15, 23, 42, 0.12);
   --optical-popover-shadow: 0 12px 36px rgba(15, 23, 42, 0.14);
-  --optical-row-active: rgba(15, 23, 42, 0.065);
-  --optical-row-hover: rgba(15, 23, 42, 0.045);
   --optical-slider-start: #4f46e5;
   --optical-slider-mid: #7c3aed;
   --optical-slider-end: #a855f7;
@@ -40,19 +37,28 @@
   --optical-slider-glow: rgba(124, 58, 237, 0.28);
   --optical-slider-label: #6d28d9;
 
-  /* Stage 4: Four-Pill Telemetry Palette (Light mode) */
-  --optical-pill-speed-fg: #2563eb;
-  --optical-pill-speed-hover: rgba(37, 99, 235, 0.09);
-  --optical-pill-cache-fg: #059669;
-  --optical-pill-cache-hover: rgba(16, 185, 129, 0.1);
-  --optical-pill-context-fg: #7c3aed;
-  --optical-pill-context-hover: rgba(124, 58, 237, 0.1);
-  --optical-pill-quota-fg: #d97706;
-  --optical-pill-quota-hover: rgba(217, 119, 6, 0.11);
+  /* Stage 4: Telemetry Strip & Glass Hover Cards (Light mode) */
+  --opt-bg: rgba(255, 255, 255, 0.96);
+  --opt-fg: #0f172a;
+  --opt-muted: #475569;
+  --opt-bd: rgba(15, 23, 42, 0.14);
+  --opt-pill-bg: rgba(15, 23, 42, 0.045);
+  --opt-pill-hv: rgba(15, 23, 42, 0.09);
+  --opt-shadow: 0 16px 38px rgba(15, 23, 42, 0.15);
+  --opt-ring-hole: #ffffff;
+  --opt-c-token: #2563eb;
+  --opt-c-cache: #059669;
+  --opt-c-context: #7c3aed;
+  --opt-c-quota: #d97706;
+
+  --optical-pill-speed-fg: var(--opt-c-token);
+  --optical-pill-cache-fg: var(--opt-c-cache);
+  --optical-pill-context-fg: var(--opt-c-context);
+  --optical-pill-quota-fg: var(--opt-c-quota);
 }
 
 html.dark {
-  /* Stage 1: Unified Execution Card (Dark mode - quiet low-glare obsidian) */
+  /* Stage 1: Unified Execution Card (Dark mode) */
   --optical-card-bg: rgba(17, 19, 24, 0.86);
   --optical-card-border: rgba(255, 255, 255, 0.085);
   --optical-card-border-hover: rgba(255, 255, 255, 0.15);
@@ -68,11 +74,10 @@ html.dark {
   --optical-ring-fill: #60a5fa;
 
   /* Stage 2: Composer Surface & Optical Thinking Beam (Dark mode) */
-  --optical-composer-bg: rgba(21, 23, 30, 0.94);
-  --optical-composer-border-a: rgba(245, 158, 11, 0.45);
-  --optical-composer-border-b: rgba(129, 140, 248, 0.35);
-  --optical-composer-border-c: rgba(255, 255, 255, 0.11);
-  --optical-composer-mesh: rgba(226, 232, 240, 0.16);
+  --optical-composer-bg: rgba(20, 22, 29, 0.94);
+  --optical-composer-border-a: rgba(245, 158, 11, 0.48);
+  --optical-composer-border-b: rgba(129, 140, 248, 0.38);
+  --optical-composer-border-c: rgba(255, 255, 255, 0.12);
   --optical-beam-amber: rgba(251, 146, 60, 0.18);
   --optical-beam-blue: rgba(56, 189, 248, 0.28);
   --optical-beam-violet: rgba(139, 92, 246, 0.28);
@@ -82,8 +87,6 @@ html.dark {
   --optical-popover-bg: rgba(20, 21, 26, 0.97);
   --optical-popover-border: rgba(255, 255, 255, 0.1);
   --optical-popover-shadow: 0 16px 44px rgba(0, 0, 0, 0.56);
-  --optical-row-active: rgba(255, 255, 255, 0.085);
-  --optical-row-hover: rgba(255, 255, 255, 0.055);
   --optical-slider-start: #4338ca;
   --optical-slider-mid: #7c3aed;
   --optical-slider-end: #c084fc;
@@ -91,15 +94,24 @@ html.dark {
   --optical-slider-glow: rgba(139, 92, 246, 0.52);
   --optical-slider-label: #a5b4fc;
 
-  /* Stage 4: Four-Pill Telemetry Palette (Dark mode) */
-  --optical-pill-speed-fg: #60a5fa;
-  --optical-pill-speed-hover: rgba(59, 130, 246, 0.15);
-  --optical-pill-cache-fg: #34d399;
-  --optical-pill-cache-hover: rgba(16, 185, 129, 0.15);
-  --optical-pill-context-fg: #c084fc;
-  --optical-pill-context-hover: rgba(168, 85, 247, 0.16);
-  --optical-pill-quota-fg: #fbbf24;
-  --optical-pill-quota-hover: rgba(245, 158, 11, 0.15);
+  /* Stage 4: Telemetry Strip & Glass Hover Cards (Dark mode) */
+  --opt-bg: rgba(16, 19, 27, 0.94);
+  --opt-fg: #eef1f7;
+  --opt-muted: #94a3b8;
+  --opt-bd: rgba(148, 163, 184, 0.22);
+  --opt-pill-bg: rgba(255, 255, 255, 0.045);
+  --opt-pill-hv: rgba(255, 255, 255, 0.095);
+  --opt-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+  --opt-ring-hole: #141721;
+  --opt-c-token: #60a5fa;
+  --opt-c-cache: #34d399;
+  --opt-c-context: #c084fc;
+  --opt-c-quota: #fbbf24;
+
+  --optical-pill-speed-fg: var(--opt-c-token);
+  --optical-pill-cache-fg: var(--opt-c-cache);
+  --optical-pill-context-fg: var(--opt-c-context);
+  --optical-pill-quota-fg: var(--opt-c-quota);
 }
 
 /* Stage 1: Unified Execution Card */
@@ -147,41 +159,77 @@ html.dark {
 }
 
 /* Stage 2: Optical Frosted Prism Composer Card */
+[data-slot="composer-shell"]:has([data-optical-composer-card="true"]),
+[data-slot="composer-host"]:has([data-optical-composer-card="true"]) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[data-slot="composer-shell"]:has([data-optical-composer-card="true"])::before,
+[data-slot="composer-shell"]:has([data-optical-composer-card="true"])::after,
+[data-slot="composer-host"]:has([data-optical-composer-card="true"])::before,
+[data-slot="composer-host"]:has([data-optical-composer-card="true"])::after {
+  display: none !important;
+}
+
 [data-optical-composer-card="true"] {
   position: relative;
   border-radius: 14px !important;
   background: var(--optical-composer-bg) !important;
-  border: 1px solid transparent !important;
-  background-clip: padding-box !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
   box-shadow:
-    0 2px 16px rgba(0, 0, 0, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
-}
-
-html.dark [data-optical-composer-card="true"] {
-  box-shadow:
-    0 4px 24px rgba(0, 0, 0, 0.36),
+    0 2px 16px rgba(0, 0, 0, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 
-/* Subtle prismatic 1px border (warm amber left -> soft indigo -> neutral right) */
-[data-optical-composer-card="true"]::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  z-index: -1;
-  border-radius: 15px;
-  background: linear-gradient(
-    115deg,
-    var(--optical-composer-border-a) 0%,
-    var(--optical-composer-border-b) 38%,
-    var(--optical-composer-border-c) 76%,
-    var(--optical-composer-border-c) 100%
-  );
-  pointer-events: none;
+html.dark [data-optical-composer-card="true"] {
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
 }
 
-/* Stage 2: Arched halftone dot-grid optical thinking beam */
+/* Subtle top prism rim highlight along the composer's top border */
+[data-optical-composer-card="true"]::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 16px !important;
+  right: 16px !important;
+  top: -1px !important;
+  bottom: auto !important;
+  height: 1.5px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--optical-composer-border-b) 22%,
+    var(--optical-composer-border-a) 54%,
+    var(--optical-composer-border-b) 82%,
+    transparent 100%
+  ) !important;
+  opacity: 0.85 !important;
+  pointer-events: none !important;
+  z-index: 25 !important;
+}
+
+/* Model trigger pill inside optical composer footer */
+[data-optical-composer-card="true"] [data-local-claude-model-trigger="true"] {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding-inline: 10px !important;
+  border-radius: 9999px !important;
+  background: var(--opt-pill-bg) !important;
+  border: 1px solid var(--opt-bd) !important;
+  font-size: 12px !important;
+}
+
+[data-optical-composer-card="true"] [data-local-claude-model-trigger="true"]:hover {
+  background: var(--opt-pill-hv) !important;
+}
+
+/* Stage 2: Arched halftone dot-grid beam + orbital border beam */
 @keyframes optical-beam-breathe {
   0%,
   100% {
@@ -203,6 +251,15 @@ html.dark [data-optical-composer-card="true"] {
   }
   100% {
     background-position: 0% 50%;
+  }
+}
+
+@keyframes optical-orbit-dash {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
   }
 }
 
@@ -230,105 +287,8 @@ html.dark [data-optical-composer-card="true"] {
   animation: optical-beam-breathe 2.8s ease-in-out infinite;
 }
 
-.optical-beam-edge {
-  background: linear-gradient(
-    90deg,
-    transparent 4%,
-    var(--optical-beam-amber) 20%,
-    var(--optical-beam-blue) 50%,
-    var(--optical-beam-violet) 80%,
-    transparent 96%
-  );
-}
-
-/* Stage 2: Pixel companions */
-.optical-pet-sprite {
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18));
-  transition: transform 160ms ease;
-}
-
-html.dark .optical-pet-sprite {
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.52));
-}
-
-@keyframes optical-pet-idle {
-  0%,
-  100% {
-    transform: translateY(0) scaleY(1);
-  }
-  50% {
-    transform: translateY(-0.8px) scaleY(1.02);
-  }
-}
-
-@keyframes optical-pet-work {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  25% {
-    transform: translateY(-3px) rotate(-2deg);
-  }
-  75% {
-    transform: translateY(-2px) rotate(2deg);
-  }
-}
-
-@keyframes optical-pet-hop {
-  0%,
-  100% {
-    transform: translateY(0) scaleY(1);
-  }
-  35% {
-    transform: translateY(-6px) scaleY(1.07);
-  }
-  70% {
-    transform: translateY(0) scaleY(0.94);
-  }
-}
-
-@keyframes optical-pet-float {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.8;
-  }
-  50% {
-    transform: translateY(-3.5px);
-    opacity: 1;
-  }
-}
-
-.optical-pet-idle-a {
-  animation: optical-pet-idle 3.2s ease-in-out infinite;
-}
-
-.optical-pet-idle-b {
-  animation: optical-pet-idle 3.2s ease-in-out 900ms infinite;
-}
-
-.optical-pet-work-a {
-  animation: optical-pet-work 820ms ease-in-out infinite;
-}
-
-.optical-pet-work-b {
-  animation: optical-pet-work 820ms ease-in-out 220ms infinite;
-}
-
-.optical-pet-hop {
-  animation: optical-pet-hop 620ms cubic-bezier(0.22, 1, 0.36, 1) 2;
-}
-
-.optical-pet-hop-delay {
-  animation: optical-pet-hop 620ms cubic-bezier(0.22, 1, 0.36, 1) 120ms 2;
-}
-
-.optical-pet-alert {
-  animation: optical-pet-work 460ms ease-in-out infinite;
-}
-
-.optical-pet-float {
-  animation: optical-pet-float 1.35s ease-in-out infinite;
+.optical-orbit-arc {
+  animation: optical-orbit-dash 2.8s linear infinite;
 }
 
 /* Stage 3: Optical Model Popover & Chunky Starry Purple-Blue Effort Slider */
@@ -359,7 +319,6 @@ html.dark .optical-pet-sprite {
   box-shadow: 0 0 18px var(--optical-slider-glow);
 }
 
-/* Starlight shimmer dots inside the glowing purple gradient bar */
 .optical-effort-fill::before {
   content: "";
   position: absolute;
@@ -401,56 +360,496 @@ html.dark .optical-pet-sprite {
     0 0 10px rgba(255, 255, 255, 0.45);
 }
 
-/* Stage 4: Compact crisp telemetry pills inside composer bar */
-.optical-telemetry-pill {
+/* Stage 4: 4-Icon Telemetry Strip Pills */
+.opt-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.opt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: var(--opt-pill-bg);
+  color: var(--opt-fg);
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+
+.opt-pill:hover,
+.opt-pill[aria-expanded="true"] {
+  background: var(--opt-pill-hv);
+  border-color: var(--opt-bd);
+}
+
+.opt-pill:active {
+  transform: scale(0.97);
+}
+
+.opt-pill[data-pill="token"] {
+  color: var(--opt-c-token);
+}
+.opt-pill[data-pill="token"]:hover,
+.opt-pill[data-pill="token"][aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--opt-c-token) 45%, transparent);
+}
+
+.opt-pill[data-pill="cache"] {
+  color: var(--opt-c-cache);
+}
+.opt-pill[data-pill="cache"]:hover,
+.opt-pill[data-pill="cache"][aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--opt-c-cache) 45%, transparent);
+}
+
+.opt-pill[data-pill="context"] {
+  color: var(--opt-c-context);
+}
+.opt-pill[data-pill="context"]:hover,
+.opt-pill[data-pill="context"][aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--opt-c-context) 45%, transparent);
+}
+
+.opt-pill[data-pill="quota"] {
+  color: var(--opt-c-quota);
+}
+.opt-pill[data-pill="quota"]:hover,
+.opt-pill[data-pill="quota"][aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--opt-c-quota) 45%, transparent);
+}
+
+.opt-ctx-ring {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
+  flex: 0 0 12px;
+  background: conic-gradient(var(--opt-c-context) var(--ctx-deg, 36deg), rgba(148, 163, 184, 0.28) 0);
+}
+
+.opt-ctx-ring::after {
+  content: "";
+  position: absolute;
+  inset: 2.4px;
+  border-radius: 50%;
+  background: var(--opt-ring-hole);
+}
+
+/* Stage 4: Prism Glass Hover Detail Cards */
+@keyframes optCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.opt-card {
+  --opt-card-c: var(--opt-c-token);
+  position: fixed;
+  width: min(340px, calc(100vw - 24px));
+  padding: 13px 14px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--opt-card-c) 30%, var(--opt-bd));
+  background: var(--opt-bg);
+  background-image: radial-gradient(
+    110% 72px at 14% 0%,
+    color-mix(in srgb, var(--opt-card-c) 15%, transparent),
+    transparent 76%
+  );
+  color: var(--opt-fg);
+  box-shadow:
+    var(--opt-shadow),
+    inset 0 1px 0 color-mix(in srgb, var(--opt-card-c) 32%, rgba(255, 255, 255, 0.12));
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  z-index: 200;
+  transform-origin: bottom center;
+  animation: optCardIn 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  font-variant-numeric: tabular-nums;
+}
+
+.opt-card[data-card-kind="token"] {
+  --opt-card-c: var(--opt-c-token);
+}
+.opt-card[data-card-kind="cache"] {
+  --opt-card-c: var(--opt-c-cache);
+}
+.opt-card[data-card-kind="context"] {
+  --opt-card-c: var(--opt-c-context);
+}
+.opt-card[data-card-kind="quota"] {
+  --opt-card-c: var(--opt-c-quota);
+}
+
+.opt-card::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--opt-card-c) 32%,
+    color-mix(in srgb, var(--opt-card-c) 65%, #ffffff) 55%,
+    transparent
+  );
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.opt-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 16px;
+}
+
+.opt-card-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.opt-card-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.opt-card-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--opt-card-c) 12%, var(--opt-pill-bg));
+  border: 1px solid color-mix(in srgb, var(--opt-card-c) 32%, var(--opt-bd));
+  color: var(--opt-fg);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.opt-card-badge[data-tone="ok"] {
+  color: #10b981;
+  border-color: rgba(16, 185, 129, 0.38);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.opt-card-badge[data-tone="warn"] {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.opt-card-badge[data-tone="err"] {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.opt-hero {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  margin: 0 0 9px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--opt-card-c) 10%, var(--opt-pill-bg));
+  border: 1px solid color-mix(in srgb, var(--opt-card-c) 24%, transparent);
+}
+
+.opt-hero-main {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+
+.opt-hero-val {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--opt-card-c);
+}
+
+.opt-hero-unit {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--opt-muted);
+}
+
+.opt-hero-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  font-size: 10.5px;
+  color: var(--opt-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.opt-hero-side strong {
+  color: var(--opt-fg);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.opt-stat-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 8px;
+}
+
+.opt-stat-box {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--opt-pill-bg);
+  border: 1px solid var(--opt-bd);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.opt-stat-lbl {
+  font-size: 10px;
+  color: var(--opt-muted);
+}
+
+.opt-stat-num {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--opt-fg);
+}
+
+.opt-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+  display: flex;
+  gap: 1px;
+  margin: 6px 0 9px;
+}
+
+.opt-bar-seg {
+  height: 100%;
+  min-width: 2px;
+  transition: width 220ms ease;
+}
+
+.opt-kv-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 10px;
+  font-size: 11.5px;
+  margin-bottom: 10px;
+}
+
+.opt-kv-k {
+  color: var(--opt-muted);
+}
+
+.opt-kv-v {
+  color: var(--opt-fg);
+  font-weight: 600;
+  text-align: right;
+}
+
+.opt-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 6px 0 10px;
+  max-height: 140px;
+  overflow: auto;
+}
+
+.opt-cat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.opt-cat-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--opt-muted);
+}
+
+.opt-cat-left > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.opt-cat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 7px;
+}
+
+.opt-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 9px;
+}
+
+.opt-tab-btn {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--opt-bd);
   background: transparent;
-  transition: background-color 120ms ease, opacity 120ms ease;
+  color: var(--opt-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.optical-telemetry-pill[data-tone="speed"] {
-  color: var(--optical-pill-speed-fg);
-}
-.optical-telemetry-pill[data-tone="speed"]:hover {
-  background: var(--optical-pill-speed-hover);
-}
-
-.optical-telemetry-pill[data-tone="cache"] {
-  color: var(--optical-pill-cache-fg);
-}
-.optical-telemetry-pill[data-tone="cache"]:hover {
-  background: var(--optical-pill-cache-hover);
+.opt-tab-btn[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--opt-c-quota) 16%, var(--opt-pill-hv));
+  color: var(--opt-fg);
+  border-color: var(--opt-c-quota);
 }
 
-.optical-telemetry-pill[data-tone="context"] {
-  color: var(--optical-pill-context-fg);
-}
-.optical-telemetry-pill[data-tone="context"]:hover {
-  background: var(--optical-pill-context-hover);
+.opt-q-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 9px;
+  margin-bottom: 7px;
+  border-radius: 8px;
+  background: var(--opt-pill-bg);
+  border: 1px solid var(--opt-bd);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-.optical-telemetry-pill[data-tone="quota"] {
-  color: var(--optical-pill-quota-fg);
+.opt-q-row .opt-bar-track {
+  margin: 4px 0 0;
 }
-.optical-telemetry-pill[data-tone="quota"]:hover {
-  background: var(--optical-pill-quota-hover);
+
+.opt-q-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.opt-q-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.opt-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--opt-bd);
+}
+
+.opt-q-row:hover {
+  background: var(--opt-pill-hv);
+  border-color: color-mix(in srgb, var(--opt-c-quota) 42%, var(--opt-bd));
+}
+
+.opt-q-row[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--opt-c-quota) 10%, var(--opt-pill-bg));
+  border-color: var(--opt-c-quota);
+}
+
+.opt-q-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 6px;
+  border: 1.5px solid var(--opt-muted);
+  opacity: 0.45;
+}
+
+.opt-q-row[aria-pressed="true"] .opt-q-dot {
+  background: var(--opt-c-quota);
+  border-color: var(--opt-c-quota);
+  opacity: 1;
+}
+
+.opt-act-btn {
+  flex: 1 1 auto;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--opt-card-c) 52%, var(--opt-bd));
+  background: color-mix(in srgb, var(--opt-card-c) 17%, transparent);
+  color: var(--opt-fg);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: background-color 140ms ease;
+}
+
+.opt-act-btn:hover {
+  background: color-mix(in srgb, var(--opt-card-c) 26%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .optical-exec-card,
   .optical-exec-row,
-  .optical-pet-sprite {
+  .opt-card {
     transition: none;
+    animation: none;
   }
   .optical-beam-wash,
   .optical-beam-dots,
-  .optical-pet-idle-a,
-  .optical-pet-idle-b,
-  .optical-pet-work-a,
-  .optical-pet-work-b,
-  .optical-pet-hop,
-  .optical-pet-hop-delay,
-  .optical-pet-alert,
-  .optical-pet-float {
+  .optical-orbit-arc {
     animation: none;
   }
 }

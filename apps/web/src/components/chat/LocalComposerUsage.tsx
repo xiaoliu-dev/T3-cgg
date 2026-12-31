@@ -336,6 +336,38 @@ export function LocalComposerUsage({
   const showContext = Boolean(contextWindow && footerVisibility.context);
   const showSpeed = Boolean((hasCcSwitchLatest || effectiveSpeed) && footerVisibility.speed);
   const showLogs = footerVisibility.logs;
+
+  const resolvedModelLabel =
+    selectedProvider?.models.find((item) => item.slug === model)?.name ?? (model || null);
+
+  if (opticalTelemetryEnabled) {
+    return (
+      <div
+        data-local-composer-usage
+        className="flex min-w-0 shrink-0 flex-nowrap items-center whitespace-nowrap text-2xs text-muted-foreground tabular-nums"
+      >
+        <OpticalTelemetryBar
+          threadId={threadRef?.threadId ?? null}
+          modelLabel={resolvedModelLabel}
+          speed={effectiveSpeed}
+          ccSwitchMetrics={ccSwitchMetrics}
+          contextWindow={contextWindow}
+          quotaGroups={displayedGroups}
+          isRefreshingQuota={isRefreshingQuota}
+          onRefreshQuota={() => {
+            void handleManualQuotaRefresh();
+          }}
+          onCompact={onCompact}
+          onOpenLogs={() =>
+            useLocalCcSwitchLogsDialogStore
+              .getState()
+              .openDialog(ccSwitchMetrics?.today?.scopeAppType ?? "all")
+          }
+        />
+      </div>
+    );
+  }
+
   if (!showContext && !showSpeed && displayedGroups.length === 0 && !showLogs) {
     return <div data-local-composer-usage className="min-h-6 flex-[1_1_4rem]" />;
   }
@@ -382,27 +414,6 @@ export function LocalComposerUsage({
     }
   }
   const hasCompactSecondaryMetrics = showSpeed || displayedGroups.length > 0 || showLogs;
-
-  if (opticalTelemetryEnabled) {
-    return (
-      <div
-        data-local-composer-usage
-        className="flex min-w-0 flex-1 flex-nowrap items-center gap-x-2 overflow-x-auto whitespace-nowrap text-2xs text-muted-foreground tabular-nums [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0"
-      >
-        <OpticalTelemetryBar
-          threadId={threadRef?.threadId ?? null}
-          speed={effectiveSpeed}
-          contextWindow={contextWindow}
-          quotaGroups={displayedGroups}
-          isRefreshingQuota={isRefreshingQuota}
-          onRefreshQuota={() => {
-            void handleManualQuotaRefresh();
-          }}
-          onCompact={onCompact}
-        />
-      </div>
-    );
-  }
 
   return (
     <div
