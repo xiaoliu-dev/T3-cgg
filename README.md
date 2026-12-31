@@ -1,90 +1,111 @@
-# T3-ClaudeCode
+<p align="center">
+  <img src="./assets/prod/t3-black-web-icon-192x192.png" width="76" height="76" alt="T3-agy logo" />
+</p>
 
-**简体中文** · [English](README.en.md)　｜　[下载安装包](https://github.com/FTLLOVE/T3-ClaudeCode/releases/latest) · [版本记录](https://github.com/FTLLOVE/T3-ClaudeCode/releases) · [更新日志](CHANGELOG.md) · [上游项目](https://github.com/pingdotgg/t3code)
+<h1 align="center">T3-agy</h1>
 
-这是基于 T3 Code 的非官方桌面定制版。对话布局、正文排版和过程折叠参考了 Claude 桌面端，保留 T3 Code 的多模型、项目、终端和代码审阅能力。使用 Codex、Claude Code 或 Gemini 时，都可以用同一套阅读偏好。
+<p align="center">
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+  &nbsp;|&nbsp;
+  <a href="https://github.com/xiaoliu-dev/T3-agy/releases/latest"><strong>下载安装包</strong></a> ·
+  <a href="https://github.com/xiaoliu-dev/T3-agy/releases">版本记录</a> ·
+  <a href="CHANGELOG.md">更新日志</a> ·
+  <a href="https://github.com/xiaoliu-dev/T3-agy/actions/workflows/custom-release.yml">构建记录</a>
+</p>
 
-![中文对话，侧栏展示项目与最近会话，正文展示结论和验收表](docs/screenshots/chat-zh.png)
+<p align="center">
+  基于 <a href="https://github.com/pingdotgg/t3code">T3 Code</a> 与 <a href="https://github.com/FTLLOVE/T3-ClaudeCode">T3-ClaudeCode</a> 的开源桌面定制版，支持浅色 / 暗色双主题。保留全部多模型、项目、终端、Worktree 与代码审阅能力，并重构了输入框排版、推理等级滑块、实时可观测指标卡与全屏用量统计大盘。
+</p>
 
-_截图来自定制版界面，使用虚构项目与示例对话。分享版采用系统字体，Mac 版随包附带定制图标，Windows 版沿用默认图标。_
+---
 
-## 调整对话视图和回复风格
+## 核心特性
 
-打开 **设置 → 聊天 → 活动**。过程显示控制你看到哪些步骤，回复风格控制发送给模型的表达偏好，两者可以独立调整。
+### 1. 冰霜棱镜输入框与实时思考流光
+- **三区紧凑排布**：输入框内部改为两行结构，上行为全宽输入区，下行为"左侧 `+` 附件与胶囊模型选择 | 中右四项彩色指标胶囊 | 右侧权限模式与发送/停止"。
+- **冰霜纹理与棱镜高光**：内置 0fps 静态冰霜纹理层与顶部棱镜高光条，自动适配浅色与暗色主题。
+- **WebGL 思考流光与点阵波纹**：发送消息及模型处理期间，输入框上方会展开流动彩虹极光与透视点阵波纹，卡片边缘伴随流光环绕；空闲或切到后台时自动 0fps 休眠（不支持 WebGL 时自动回退到 Canvas 2D）。
 
-| 设置             | 全新安装 | 怎样使用                                                                                       |
-| ---------------- | -------- | ---------------------------------------------------------------------------------------------- |
-| 聊天中的工具调用 | 标准     | 保留阶段说明，连续的工具调用按类归组。展开查看文件、命令和输出                                 |
-| 回复风格         | 只给结论 | 简单问题默认 1～3 句，保留必要验证和风险。简洁和详细回复默认省略代码与文件信息，明确要求时提供 |
-| 对话框上方进度条 | 开启     | 跟踪当前任务，可展开、折叠或关闭。已显示的任务完成约两秒后收起                                 |
-| 右侧栏步骤条     | 开启     | 在会话详情查看同一份任务清单，可独立关闭                                                       |
-| 显示执行步数     | 关闭     | 控制执行流状态行是否附加步骤计数；设置页提供各视图与回复风格的实时预览                         |
+### 2. 选模型弹窗与流动星尘推理等级滑块
+- 保留全部现有服务商、模型搜索、筛选、收藏与快捷接入能力。
+- 弹窗底部集成 28px 物理缓动推理等级滑块：拖动实时跟手，滑过 1/3 触发磁吸切档，松手或点选平滑减速落位；光条内含 22 颗流动星尘粒子与循环扫光动画，亮度与流速随推理等级实时变化。
+- 滑块下方提供 **查看用量** 快捷入口，一键进入统计页。
 
-在会话标题菜单的 **对话视图** 中选择标准、含思考、详细或单行摘要。焦点在对话区时，按 Ctrl+O 循环切换前三种视图。思考内容取决于模型实际提供的信息。隐藏工具调用时，先从菜单选择视图即可恢复显示。
+### 3. 四项毛玻璃悬停详情卡与全屏用量大盘
+输入框底部固定展示四项彩色指标胶囊，鼠标悬停 220ms 自动弹出对应色调的毛玻璃详情卡，胶囊间滑动无缝切换，点击可固定卡片：
 
-点击变更文件名可在右侧查看差异。宽屏下右侧面板默认占工作区的 40%，拖动分隔线后会记住该会话的宽度。
+| 指标项 | 卡片展示内容 |
+| --- | --- |
+| **Token 与吞吐速率** | 当前模型徽章、平均吞吐 (`tok/s`)、本会话总 Token、最近速率、首字延迟 (`TTFT`)、全屏大盘入口 |
+| **缓存命中与子代理分摊** | 缓存健康标签、命中率大字与进度条、缓存读取 / 未缓存输入、主会话与子代理分摊明细、缓存异常日志入口 |
+| **上下文窗口构成** | 当前占用百分比、已用 / 上限与剩余空间、分段构成彩条与明细、高占用时一键 `/compact` |
+| **五小时与周配额** | 自动聚合本地服务商与 Hub 配额，按 `Gemini Models` / `Claude and GPT models` 等池分标签展示 `5 小时额度` 与 `7 天周额度`，支持点击切换底部显示窗口、实时刷新倒计时 (`ETA`) 与手动刷新 |
 
-如果只想看结论，可选择单行摘要和只给结论，关闭两个进度开关。审批、提问和阻塞错误仍会显示。
+- 会话顶栏提供 **用量统计大盘** 按钮，可进入全屏光学统计视图，查看 53 周热力图、24 小时主/子代理分时柱图、缓存异常记录与各模型吞吐统计。
 
-![聊天活动设置，显示单行摘要、只给结论和两个独立进度开关](docs/screenshots/settings-zh.png)
+### 4. 统一紧凑执行步骤卡片
+- 将同一轮对话里连续的工具横条合并为单个圆角步骤卡片（显示耗时与步骤进度），历史轮次自动收起为单行，按需展开查看每一步的命令、文件和原始输出。
+- 上述视觉与可观测模块均可在 **设置 → 光学外观 (Optical Studio)** 中逐项独立开关。
 
-## 临时看详细回复
+### 5. 完整保留 T3 Code / T3-ClaudeCode 能力
+- 支持 Antigravity、Claude Code、Codex、OpenCode、Cursor、DeepSeek 及任意 ACP Agent。
+- 保留规划 / 确认 / 自动执行模式 (`Shift+Tab` 切换)、对话视图切换 (`Ctrl+O`)、仅下次详细回复、长回复独立阅读器、Git 变更与单文件 Diff、多智能体 `/swarm` 进度追踪与中英文双语界面。
 
-右键点击输入框下方的状态栏，选 **仅下次详细回复**。发送前可取消，下一条发出后恢复平时的偏好。这里也能关闭精简模式，分别控制上下文、速度与首字延迟、GPT 额度、Gemini 额度和用量明细图标。额度取决于账号和服务商是否提供数据。
+---
 
-![状态栏右键菜单，包含仅下次详细回复和各项显示开关](docs/screenshots/footer-zh.png)
+## 下载与安装
 
-## 其他定制
+前往 [Releases](https://github.com/xiaoliu-dev/T3-agy/releases/latest) 下载最新版本安装包，并核对同版本 `SHA256SUMS.txt`：
 
-- **写消息**　多行粘贴达到 10 行或 600 字符时折成可编辑卡片，支持查找、换行、等宽显示和疑似密钥提醒。短于 2,000 字符的单行文本通常保留原样。Mac 上可按 ⌘⇧V 直接粘贴原文。
-- **控制执行**　用 Shift+Tab 在规划、确认和自动之间切换。自动档可能直接修改文件和运行命令，敏感操作建议用确认档。可选项受模型和权限限制。
-- **读长回复与协作**　选中文字即可引用或单独追问；长回复支持独立阅读器、目录跳转、章节折叠、会话收藏和跨模型评审；表格支持电子表格复制与 CSV 导出，文档可在右侧分栏预览；`/swarm` 任务支持折叠式成员与协调进度栏。
-- **切换模型与用量**　按服务商筛选、搜索或收藏模型，内置 DeepSeek 快捷接入；模型列表与右侧详情支持展示实测速度、首字延迟、自动刷新额度与 CC Switch 用量明细，右侧详情面板在页面缩放时保持独立舒适尺寸。
-- **整理工作区**　项目目录支持展示 Git 变更数量并直接查看单文件差异；子代理支持悬停预览、一键批量已读与隐藏已完成项；项目与最近会话可分别折叠和拖拽整理，中英文都能搜索常用定制设置。
+| 平台 | 文件名 | 安装说明 |
+| --- | --- | --- |
+| Windows x64 | `T3-agy-<version>-win-x64.exe` | 双击安装，使用原生 Windows 后端。如已安装旧版 T3 Code，可直接覆盖安装并保留本机 `.t3` 聊天记录与登录状态 |
+| macOS / Linux | 源码自行构建 | 见下方本地构建说明 |
 
-## 修复了什么
-
-| 之前遇到的问题                         | 当前行为                                       |
-| -------------------------------------- | ---------------------------------------------- |
-| 浏览器脚本、命令和可恢复的失败挤进正文 | 单行摘要把这些记录收进详情，待处理问题保留在外 |
-| 已完成的任务长期占着输入区             | 活跃任务完成后自动收起，历史任务不会重新弹出   |
-| 展开历史记录后突然跳到底部             | 阅读旧消息时保持当前位置                       |
-| 中文引号、百分号或括号附近的加粗失效   | 修正强调边界，同时保留代码与转义文本           |
-| 长标题挤压操作区，窄窗口正文过窄       | 调整标题布局和侧栏宽度，保留手动宽度偏好       |
-
-## 安装与换机
-
-打开 [Releases](https://github.com/FTLLOVE/T3-ClaudeCode/releases/latest)，按设备选择安装包。下载同一版本的 `SHA256SUMS.txt` 核对校验值。Source code 压缩包需要自行编译。
-
-| 设备           | 文件结尾        | 安装方式                                           |
-| -------------- | --------------- | -------------------------------------------------- |
-| Windows x64    | `win-x64.exe`   | 双击安装，使用原生 Windows 后端。未捆绑 WSL 运行时 |
-| Apple 芯片 Mac | `mac-arm64.dmg` | 打开映像，将应用拖到「应用程序」                   |
-
-安装包没有商业代码签名或 Apple 公证，系统可能拦截。请遵循设备安全策略。首次使用需自行安装并登录模型客户端。不同 T3 版本可能共用本机数据目录，切换前请退出应用并备份。安装包不含个人登录信息和聊天记录。
-
-## 构建与更新
-
-使用 [项目声明](package.json) 的 Node.js 和 pnpm 版本，参考[开发环境](docs/operations/development.md)准备 Rust 和平台工具链。Mac 原生语音组件需要 Xcode 26 或更高版本。
-
-```sh
-pnpm install --frozen-lockfile
-pnpm run release:local-custom
-```
-
-Windows x64 构建需要 Python 3、Rust、Visual Studio C++ 工具及 Windows SDK。详见[构建要求](docs/operations/development.md#windows-installer-prerequisites)。安装依赖后在 PowerShell 运行以下命令。Windows ARM64 尚未发布。
+**校验安装包示例（PowerShell）：**
 
 ```powershell
+Get-FileHash -Algorithm SHA256 .\T3-agy-<version>-win-x64.exe
+```
+
+**注意事项：**
+- 安装包未做商业代码签名，Windows SmartScreen 首次运行可能弹窗提示，请核对 SHA-256 后按需放行。
+- 安装包不包含任何个人账号、密钥或聊天记录；首次使用需自行安装并登录对应 AI CLI / 服务商。
+- 从旧版 `T3 Code (Beta)` 覆盖切换时，建议先完全退出旧进程并备份 `%USERPROFILE%\.t3`，若开始菜单或桌面残留旧的 `T3 Code (Beta).lnk` 快捷方式请一并删除，避免任务栏图标缓存冲突。
+
+---
+
+## 从源码构建
+
+项目使用 Node.js 26 与 pnpm 12（详见 [package.json](package.json)），环境准备见 [开发指南](docs/operations/development.md)。
+
+### Windows x64
+
+需要 Python 3、Rust (`x86_64-pc-windows-msvc`)、Visual Studio C++ 构建工具与 Windows SDK：
+
+```powershell
+pnpm install --frozen-lockfile
 $env:VITE_T3_LOCAL_CUSTOM = "1"
 pnpm run dist:desktop:win:x64
 ```
 
-## 自动发布
+### macOS (Apple Silicon)
 
-[查看构建记录](https://github.com/FTLLOVE/T3-ClaudeCode/actions/workflows/custom-release.yml)。本机打包工具在验收成功、安装指纹一致后，将可分享的桌面、网页、服务端与共享包源码变更同步到 main。个人字体、昵称及运行数据不随包迁移。同步工具和本机专用密钥只配置在维护者的 Mac 上，下载应用不会启用同步。
+```sh
+pnpm install --frozen-lockfile
+VITE_T3_LOCAL_CUSTOM=1 pnpm run dist:desktop:dmg:arm64
+```
 
-main 收到代码推送时，GitHub Actions 会分别运行聊天回归测试、构建并检查 Windows x64 和 Mac arm64 安装包。两端都通过后才会创建版本、双语说明和 SHA-256 校验文件。纯 Markdown 和文档目录更新不触发打包。可在 Actions 手动选择 main 重新构建，失败时从失败任务的日志排查，上一版仍可下载。
+### 自动发布工作流
 
-发布不会强制更新已安装的客户端。请从 Releases 下载新版。迁移维护环境时需要单独配置仓库写入权限和本机同步工具。
+仓库配置了 GitHub Actions 工作流（[.github/workflows/custom-release.yml](.github/workflows/custom-release.yml)），可在 `main` 推送或手动触发时自动运行单元测试、编译 Windows x64 安装包、执行安装与启动冒烟校验，并生成附带 `SHA256SUMS.txt` 的 GitHub Release。
 
-[上游说明](UPSTREAM.md) · [用户文档](docs/README.md) · [MIT 许可证](LICENSE)
+---
+
+## 致谢与许可
+
+- 上游项目：[pingdotgg/t3code](https://github.com/pingdotgg/t3code)（MIT）与 [FTLLOVE/T3-ClaudeCode](https://github.com/FTLLOVE/T3-ClaudeCode)（MIT）
+- 界面与交互灵感参考：[antigravity-prism-viewer](https://github.com/Andrew-liu/antigravity-prism-viewer)（本仓库内所有前端组件、WebGL 着色器与后端遥测模块均为 TypeScript / React 独立实现）
+- 开源协议：[MIT License](LICENSE)
+
+[上游 T3 Code 说明](UPSTREAM.md) · [用户文档](docs/README.md) · [更新日志](CHANGELOG.md)

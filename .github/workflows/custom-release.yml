@@ -54,7 +54,7 @@ jobs:
         run: vp install --frozen-lockfile --filter=t3... --filter=@t3tools/web... --filter=@t3tools/desktop... --filter=@t3tools/scripts... --filter=@t3tools/monorepo
       - name: Check chat preferences and progress
         working-directory: apps/web
-        run: vp test run src/components/optical/OpticalExecutionCard.test.ts src/components/chat/LocalClaudeCodeUx.test.ts src/components/chat/LocalTimelineTaskCard.test.ts src/components/chat/localTaskProgressPrefs.test.ts src/lib/composerContextRecords.test.ts
+        run: vp test run src/components/optical/OpticalExecutionCard.test.ts src/components/optical/opticalQuotaGroups.test.ts src/components/chat/LocalClaudeCodeUx.test.ts src/components/chat/LocalTimelineTaskCard.test.ts src/components/chat/localTaskProgressPrefs.test.ts src/lib/composerContextRecords.test.ts
       - name: Cache Windows resource monitor
         if: runner.os == 'Windows'
         id: monitor
@@ -136,11 +136,15 @@ jobs:
           sha256sum "$win" > SHA256SUMS.txt
           if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
           cat > notes.md <<'NOTES'
-          **T3-agy · Windows x64 EXE**
+          **T3-agy · Windows x64 Installer**
 
-          基于 T3-ClaudeCode 的开源桌面定制版，包含统一执行步骤卡片、输入框微光与像素宠物、选模型渐变思考滑块、四项指标胶囊与全屏光学统计大盘。安装前请备份原有数据目录。
+          基于 T3 Code 与 T3-ClaudeCode 的开源桌面定制版（浅色 / 暗色双主题），包含统一紧凑执行卡片、冰霜棱镜三区输入框与 WebGL 思考流光、流动星尘推理等级滑块、四项毛玻璃悬停指标卡（吞吐 / 缓存与子代理 / 上下文 / 双池配额）以及全屏用量统计大盘。
 
-          [项目主页](https://github.com/xiaoliu-dev/T3-agy)
+          An open-source T3 Code desktop fork (Light & Dark themes) featuring a unified execution step card, frosted prism composer with WebGL thinking aurora, physics starry reasoning slider, 4 glass hover telemetry cards, and a fullscreen usage dashboard.
+
+          > 覆盖安装前建议先退出运行中的 T3 客户端并备份 `%USERPROFILE%\.t3`。请配合同版本 `SHA256SUMS.txt` 校验文件完整性。
+
+          [项目主页 / Homepage](https://github.com/xiaoliu-dev/T3-agy) · [更新日志 / Changelog](https://github.com/xiaoliu-dev/T3-agy/blob/main/CHANGELOG.md)
           NOTES
           {
             echo ""

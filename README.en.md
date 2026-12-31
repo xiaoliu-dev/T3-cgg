@@ -1,90 +1,110 @@
-# T3-ClaudeCode
+<p align="center">
+  <img src="./assets/prod/t3-black-web-icon-192x192.png" width="76" height="76" alt="T3-agy logo" />
+</p>
 
-[简体中文](README.md) · **English**　｜　[Download installers](https://github.com/FTLLOVE/T3-ClaudeCode/releases/latest) · [Releases](https://github.com/FTLLOVE/T3-ClaudeCode/releases) · [Changelog](CHANGELOG.md) · [Upstream](https://github.com/pingdotgg/t3code)
+<h1 align="center">T3-agy</h1>
 
-An unofficial desktop edition of T3 Code inspired by the conversation layout, typography and collapsible activity in Claude Desktop. Keep T3 Code’s projects, terminal and code review tools while using the same reading preferences across Codex, Claude Code and Gemini.
+<p align="center">
+  <a href="README.md">简体中文</a> · <strong>English</strong>
+  &nbsp;|&nbsp;
+  <a href="https://github.com/xiaoliu-dev/T3-agy/releases/latest"><strong>Download</strong></a> ·
+  <a href="https://github.com/xiaoliu-dev/T3-agy/releases">Releases</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/xiaoliu-dev/T3-agy/actions/workflows/custom-release.yml">Build History</a>
+</p>
 
-![English chat with a project sidebar, a short answer and a release checklist](docs/screenshots/chat-en.png)
+<p align="center">
+  An open-source desktop fork built on <a href="https://github.com/pingdotgg/t3code">T3 Code</a> and <a href="https://github.com/FTLLOVE/T3-ClaudeCode">T3-ClaudeCode</a> with full Light &amp; Dark theme support. Keeps every provider, project, terminal, worktree, and diff review workflow while adding a frosted prism composer, physics starry reasoning slider, glass hover telemetry cards, and a fullscreen usage dashboard.
+</p>
 
-_Screenshots show the customized UI with fictional projects and messages. The shared build uses system fonts; the Mac build bundles the custom icon while Windows uses the default icon._
+---
 
-## Choose a transcript view and reply style
+## Highlights
 
-Open **Settings → Chat → Activity**. Tool visibility controls what the app displays. Reply style tells the model how much detail you want. You can change either independently.
+### 1. Frosted Prism Composer & Thinking Aurora
+- **3-Zone Footer Layout**: Clean two-row composer card with a full-width prompt area on top and three aligned zones below: left (`+` attach + pill model picker), middle-right (4 colored telemetry pills), and far-right (execution mode + voice/send/stop).
+- **Procedural Frost & Rim Highlight**: Static 0fps crystalline frost overlay and subtle top prism rim highlight adapted for both light and dark modes.
+- **WebGL Horizon Aurora & Halftone Wave**: While sending or generating, a flowing rainbow aurora and perspective halftone dot-grid wave animate above the composer alongside an orbital border beam, automatically sleeping at 0fps when idle or hidden (with Canvas 2D fallback).
 
-| Setting               | Fresh install   | What it does                                                                                                                                               |
-| --------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tool calls in chat    | Normal          | Keeps progress messages visible and groups related tools. Expand a group to inspect files, commands and output.                                            |
-| Reply style           | Conclusion only | Simple answers aim for 1–3 sentences. Keep verification and risks. Concise and detailed replies omit code and file references unless explicitly requested. |
-| Composer progress bar | On              | Expand, collapse or dismiss the current task. A visible task folds away about two seconds after completion                                                 |
-| Right sidebar steps   | On              | View the same task list in thread details, independently of the composer                                                                                   |
-| Show step count       | Off             | Toggle step counts in the activity status line; Settings shows live previews for views and reply styles                                                    |
+### 2. Model Picker & Flowing Starry Reasoning Slider
+- Keeps all existing T3 providers, model search, filtering, favorites, and quick provider setup.
+- Adds a 28px physics-driven reasoning effort slider at the bottom of the model popover: continuous pointer tracking, 1/3 hysteresis detent switching, smooth deceleration glide on release, 22 streaming starlight particles, a sweeping light wave, and a direct **View usage** shortcut.
 
-Open **Transcript view** in the thread title menu to choose Normal, Thinking, Verbose or One-line summary. Press Ctrl+O in the conversation to cycle through the first three views. Thinking shows reasoning the provider shares. Choosing a view restores tool calls if you hid them.
+### 3. Four Prism Glass Telemetry Cards & Fullscreen Dashboard
+Hover any of the four colored pills in the composer footer for 220ms (instant warm-switch across pills, click to pin) to inspect live details:
 
-Click a changed file name to review its diff. On wide screens the panel starts at 40% of the workspace and remembers the width you drag it to for that thread.
+| Pill | Hover Detail Card |
+| --- | --- |
+| **Tokens & Throughput** | Active model badge, average throughput (`tok/s`), session total tokens, latest rate, TTFT, and dashboard link |
+| **Cache Hit & Subagent Split** | Health tone badge, cache hit rate hero + bar, cache read vs. uncached input, main/subagent token split, and cache anomaly logs |
+| **Context Window Breakdown** | Usage percentage badge, used / limit & remaining space, multi-segment breakdown bar, and one-click `/compact` at high usage |
+| **5-Hour & Weekly Quota** | Aggregates native providers and configured hubs into tabs (`Gemini Models`, `Claude and GPT models`, etc.) with selectable 5h / 7d rows, live reset ETA countdowns, and manual refresh |
 
-For a quieter chat, choose One-line summary and Conclusion only and turn off both progress switches. Approvals, questions and blocking errors stay visible. A completed answer may have no activity row if there are no tool records to review.
+- Click **Usage Dashboard** in the chat header to open the fullscreen observability view with a 53-week activity heatmap, 24-hour main vs. subagent breakdown chart, cache anomaly log, and per-model throughput stats.
 
-![Chat activity settings with the two independent progress switches](docs/screenshots/settings-en.png)
+### 4. Unified Compact Execution Card
+- Merges consecutive tool bars within a turn into a single compact rounded step card with duration and progress, automatically collapsing older turns to one line while keeping full tool details expandable on demand.
+- Every visual and observability enhancement can be toggled independently in **Settings → Optical Studio**.
 
-## Get one detailed answer
+### 5. Full T3 Code / T3-ClaudeCode Capabilities
+- Works with Antigravity, Claude Code, Codex, OpenCode, Cursor, DeepSeek, and any ACP agent.
+- Keeps Plan / Ask / Auto execution modes (`Shift+Tab`), transcript view cycling (`Ctrl+O`), one-time detailed replies, long-answer reader, Git diff sidebar, `/swarm` coordination progress, and bilingual Chinese/English UI.
 
-Right-click the status bar below the composer and select **Detailed reply once**. Cancel before sending or let the app restore your usual preference after the next message. This menu also controls compact mode, context, speed and time to first token, GPT and Gemini quotas, and the usage logs icon. Quota data depends on your account and provider.
+---
 
-![Status bar menu with the one-time reply option and visibility controls](docs/screenshots/footer-en.png)
+## Download & Install
 
-## More desktop changes
+Download the latest installer from [Releases](https://github.com/xiaoliu-dev/T3-agy/releases/latest) and verify it against `SHA256SUMS.txt`:
 
-- **Writing** — Multiline pastes of 10 lines or 600 characters become editable cards with search, wrapping, monospace text and a warning for possible secrets. Single lines under 2,000 characters normally stay inline. Use ⌘⇧V on Mac to paste the original text.
-- **Execution** — Shift+Tab cycles through Plan, Ask and Auto where supported. Auto can edit files and run commands directly. Use Ask for sensitive work. Available modes depend on provider permissions.
-- **Reading & collaboration** — Quote or ask on the side from any selection; open long answers in a dedicated reader with contents, section folding, bookmarks and cross-model review; copy tables for spreadsheets or export CSV; preview documents side by side; track `/swarm` members and coordination steps inline.
-- **Models & usage** — Search, filter, favorite and quickly add DeepSeek; view measured speed, TTFT, auto-refreshed quotas and CC Switch usage logs; keep the right details panel comfortably sized independent of page zoom.
-- **Workspace** — Inspect per-project Git change counts and inline file diffs directly from the sidebar; hover-preview subagents, batch-mark completed agents as read or hide finished ones; collapse, drag-organize and search custom settings in English or Chinese.
+| Platform | Artifact | Notes |
+| --- | --- | --- |
+| Windows x64 | `T3-agy-<version>-win-x64.exe` | Double-click to install with the native Windows backend. Overwrite-installing preserves existing `.t3` threads and provider logins |
+| macOS / Linux | Build from source | See build instructions below |
 
-## Fixes
-
-| Earlier behavior                                                            | Current behavior                                                        |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Browser scripts, commands and recoverable failures crowded the conversation | The summary keeps details available on demand and surfaces blockers     |
-| Finished tasks stayed above the composer                                    | Completed tasks collapse automatically and historical tasks stay closed |
-| Expanding older activity jumped to the bottom                               | The timeline preserves your reading position                            |
-| Bold text broke near Chinese punctuation, percent signs or brackets         | Improved emphasis boundaries preserve code and escapes                  |
-| Long titles crowded controls and narrow windows squeezed replies            | Revised title layout and adaptive sidebars respect manual widths        |
-
-## Install or move to another Mac
-
-Open [Releases](https://github.com/FTLLOVE/T3-ClaudeCode/releases/latest) and verify the installer against `SHA256SUMS.txt` from the same release. Source archives need compilation.
-
-| Device            | File ending     | Installation                                                             |
-| ----------------- | --------------- | ------------------------------------------------------------------------ |
-| Windows x64       | `win-x64.exe`   | Run the installer. Uses the native backend without a bundled WSL runtime |
-| Apple silicon Mac | `mac-arm64.dmg` | Open the image and drag the app to Applications                          |
-
-These builds lack a publisher signature and Apple notarization. Your OS may block launch. Follow your device’s security policy. Install and sign in to your own providers. Back up your data and quit other T3 editions before switching, as they may share the same data directory. The installer contains no personal logins or chats.
-
-## Builds and updates
-
-Use the Node.js and pnpm versions in [package.json](package.json) and follow the [development guide](docs/operations/development.md) for Rust and platform tools. The native Mac speech helper requires Xcode 26 or later.
-
-```sh
-pnpm install --frozen-lockfile
-pnpm run release:local-custom
-```
-
-Windows x64 builds require Python 3, Rust, Visual Studio C++ tools and the Windows SDK. See the [prerequisites](docs/operations/development.md#windows-installer-prerequisites). After installing dependencies, run this in PowerShell. Windows ARM64 is not published yet.
+**Verify SHA-256 (PowerShell):**
 
 ```powershell
+Get-FileHash -Algorithm SHA256 .\T3-agy-<version>-win-x64.exe
+```
+
+**Notes:**
+- Installers are unsigned, so Windows SmartScreen may show a warning on first launch; verify the SHA-256 checksum before running.
+- Installers contain no personal credentials or chat history; sign in to your own CLI / providers after installing.
+- When upgrading over an earlier `T3 Code (Beta)` installation, quit the running app first and back up `%USERPROFILE%\.t3`. Remove any leftover `T3 Code (Beta).lnk` shortcuts in Start Menu / Desktop if Windows caches an outdated taskbar icon.
+
+---
+
+## Build from Source
+
+Requires Node.js 26 and pnpm 12 (see [package.json](package.json)) and platform prerequisites from the [development guide](docs/operations/development.md).
+
+### Windows x64
+
+Requires Python 3, Rust (`x86_64-pc-windows-msvc`), Visual Studio C++ Build Tools, and Windows SDK:
+
+```powershell
+pnpm install --frozen-lockfile
 $env:VITE_T3_LOCAL_CUSTOM = "1"
 pnpm run dist:desktop:win:x64
 ```
 
-## Automatic releases
+### macOS (Apple Silicon)
 
-[View build history](https://github.com/FTLLOVE/T3-ClaudeCode/actions/workflows/custom-release.yml). After a successful local installation with a matching fingerprint, the maintainer’s Mac syncs eligible desktop, web, server and shared source changes to main. Personal fonts, the custom greeting and runtime data stay local. Installing this app does not enable syncing.
+```sh
+pnpm install --frozen-lockfile
+VITE_T3_LOCAL_CUSTOM=1 pnpm run dist:desktop:dmg:arm64
+```
 
-A code push to main starts GitHub Actions. Both Windows x64 and Mac arm64 must pass chat regression tests, packaging and artifact checks before a release is published with bilingual notes and SHA-256 checksums. Markdown-only and docs-only pushes skip packaging. Maintainers can run the workflow manually from main. If a job fails, inspect its log. The prior release remains available.
+### Automated Releases
 
-Download updates from Releases. Publication does not force an update on installed clients. Moving the maintainer setup requires separate repository access and local sync configuration.
+GitHub Actions ([.github/workflows/custom-release.yml](.github/workflows/custom-release.yml)) runs unit tests, builds the Windows x64 installer, runs install & launch smoke checks, and publishes the verified `.exe` with `SHA256SUMS.txt` on `main` pushes or manual dispatch.
 
-[Upstream README](UPSTREAM.md) · [User guides](docs/README.md) · [MIT license](LICENSE)
+---
+
+## Acknowledgements & License
+
+- Upstream projects: [pingdotgg/t3code](https://github.com/pingdotgg/t3code) (MIT) and [FTLLOVE/T3-ClaudeCode](https://github.com/FTLLOVE/T3-ClaudeCode) (MIT)
+- Visual & interaction inspiration: [antigravity-prism-viewer](https://github.com/Andrew-liu/antigravity-prism-viewer) (all frontend components, WebGL shaders, and backend telemetry in this repository are cleanly implemented in TypeScript/React under MIT)
+- License: [MIT License](LICENSE)
+
+[Upstream T3 Code README](UPSTREAM.md) · [User Docs](docs/README.md) · [Changelog](CHANGELOG.md)
