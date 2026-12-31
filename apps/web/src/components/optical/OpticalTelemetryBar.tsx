@@ -116,6 +116,30 @@ function saveQuotaWindowKey(key: string): void {
  * 3. ◔ Context window breakdown (上下文窗口构成)
  * 4. ◔ 5h & weekly quota pools (五小时与周配额)
  */
+function formatQuotaRowLabel(win: ServerProviderUsageWindow, zh: boolean): string {
+  const id = win.id.toLowerCase();
+  const label = win.label.toLowerCase();
+  if (
+    win.kind === "session" ||
+    win.windowDurationMins === 300 ||
+    id.includes("5h") ||
+    label.includes("5-hour") ||
+    label.includes("5h")
+  ) {
+    return zh ? "5 小时额度" : "5h Quota";
+  }
+  if (
+    win.kind === "weekly" ||
+    win.windowDurationMins === 10080 ||
+    id.includes("weekly") ||
+    id.includes("7d") ||
+    label.includes("weekly")
+  ) {
+    return zh ? "7 天周额度" : "Weekly Quota";
+  }
+  return localizeQuotaWindowLabel(win.label, zh);
+}
+
 export const OpticalTelemetryBar = memo(function OpticalTelemetryBar({
   threadId,
   modelLabel,
@@ -123,6 +147,8 @@ export const OpticalTelemetryBar = memo(function OpticalTelemetryBar({
   ccSwitchMetrics,
   contextWindow,
   quotaGroups,
+  defaultQuotaGroupId,
+  quotaUnavailableMessage,
   isRefreshingQuota,
   onRefreshQuota,
   onCompact,
@@ -134,6 +160,8 @@ export const OpticalTelemetryBar = memo(function OpticalTelemetryBar({
   readonly ccSwitchMetrics?: LocalCcSwitchMetricsSnapshot | null;
   readonly contextWindow: ContextWindowSnapshot | null;
   readonly quotaGroups: ReadonlyArray<OpticalQuotaGroupView>;
+  readonly defaultQuotaGroupId?: string | null;
+  readonly quotaUnavailableMessage?: string | null;
   readonly isRefreshingQuota?: boolean;
   readonly onRefreshQuota?: () => void;
   readonly onCompact?: (() => void) | null;
@@ -150,6 +178,8 @@ export const OpticalTelemetryBar = memo(function OpticalTelemetryBar({
   const [selectedQuotaWinId, setSelectedQuotaWinId] = useState<string | null>(() =>
     readSavedQuotaWindowKey(),
   );
+  const [, setEtaTick] = useState(0);
+  const autoRefreshedQuotaRef = useRef(false);
 
   const stripRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -272,6 +302,17 @@ export const OpticalTelemetryBar = memo(function OpticalTelemetryBar({
     };
   }, [activeCard, closeCard, computeCardPos]);
 
+  // Keep quota countdown ETA fresh while quota card is open, and auto-refresh once if empty
+  useEffect(() => {
+    if (activeCard !== "quota") return undefined;
+    if (quotaGroups.length === 0 && !autoRefreshedQuotaRef.current && onRefreshQuota) {
+      autoRefreshedQuotaRef.current = true;
+      onRefreshQuota();
+    }
+    const timer = window.setInterval(() => setEtaTick((t) => t + 1), 30_000);
+    return () => window.clearInterval(timer);
+  }, [activeCard, quotaGroups.length, onRefreshQuota]);
+
   useEffect(() => () => clearTimers(), [clearTimers]);
 
   // --- Merge real telemetry from all available sources ---
@@ -369,10 +410,18 @@ export const OpticalTelemetryBar = memo(function OpticalTelemetryBar({
 
   // 4. Quota Pools (group switcher + selectable window row)
   const activeQuotaGroup =
-    quotaGroups.find((g) => g.id === selectedQuotaGroupId) ?? quotaGroups[0] ?? null;
+    quotaGroups.find((g) => g.id === selectedQuotaGroupId) ??
+    (defaultQuotaGroupId ? quotaGroups.find((g) => g.id === defaultQuotaGroupId) : undefined) ??
+    quotaGroups[0] ??
+    null;
   const activeGroupWindows = activeQuotaGroup?.windows ?? [];
   const chosenWindow =
     activeGroupWindows.find((w) => w.id === selectedQuotaWinId) ??
+    (selectedQuotaWinId === "weekly"
+      ? activeGroupWindows.find((w) => w.kind === "weekly")
+      : selectedQuotaWinId === "5h"
+        ? activeGroupWindows.find((w) => w.kind === "session")
+        : undefined) ??
     activeGroupWindows[0] ??
     null;
   const quotaRemPct = chosenWindow ? remainingPercent(chosenWindow) : null;
@@ -692,7 +741,7 @@ export const OpticalTelemetryBar = memo(function OpticalTelemetryBar({
             const rem = remainingPercent(win);
             const eta = fmtEta(win.resetsAt, zh);
             const isSelected = chosenWindow?.id === win.id;
-            const winLabel = localizeQuotaWindowLabel(win.label, zh);
+            const winLabel = formatQuotaRowLabel(win, zh);
             const barColor =
               rem <= 15 ? "#EF4444" : rem <= 35 ? "#F59E0B" : "var(--opt-c-quota)";
             return (
@@ -703,8 +752,9 @@ export const OpticalTelemetryBar = memo(function OpticalTelemetryBar({
                 aria-pressed={isSelected}
                 onClick={(ev) => {
                   ev.stopPropagation();
-                  setSelectedQuotaWinId(win.id);
-                  saveQuotaWindowKey(win.id);
+                  const prefKey = win.kind === "weekly" ? "weekly" : win.kind === "session" ? "5h" : win.id;
+                  setSelectedQuotaWinId(prefKey);
+                  saveQuotaWindowKey(prefKey);
                 }}
               >
                 <div className="opt-q-meta">
@@ -726,8 +776,30 @@ export const OpticalTelemetryBar = memo(function OpticalTelemetryBar({
             );
           })
         ) : (
-          <div className="py-2 text-center text-[11.5px] text-(--opt-muted)">
-            {zh ? "当前服务商未上报额度池数据" : "No quota data reported for active provider"}
+          <div className="space-y-2 py-2 text-center text-[11.5px] text-(--opt-muted)">
+            <div>
+              {quotaUnavailableMessage ||
+                (zh
+                  ? "暂未获取到配额数据，点击下方刷新或检查账号登录状态"
+                  : "No quota data yet. Refresh or check provider sign-in.")}
+            </div>
+            {onRefreshQuota ? (
+              <button
+                type="button"
+                disabled={isRefreshingQuota}
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  onRefreshQuota();
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-(--opt-bd) bg-(--opt-pill-bg) px-2.5 py-1 text-[11px] font-medium text-(--opt-fg) hover:bg-(--opt-pill-hv) disabled:opacity-50"
+              >
+                <RefreshCwIcon
+                  aria-hidden="true"
+                  className={cn("size-3", isRefreshingQuota && "animate-spin")}
+                />
+                <span>{zh ? "立即刷新配额" : "Refresh Quota"}</span>
+              </button>
+            ) : null}
           </div>
         )}
 

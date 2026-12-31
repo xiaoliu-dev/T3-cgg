@@ -26,17 +26,10 @@ const OPTICAL_SETTING_ITEMS: ReadonlyArray<OpticalSettingItem> = [
   },
   {
     key: "composerBeam",
-    zhTitle: "输入框思考微光",
-    enTitle: "Composer thinking beam",
-    zhDesc: "发送问题与模型处理期间，在输入框上方显示点阵微光动画。",
-    enDesc: "Show a soft dot-grid light beam above the composer while processing.",
-  },
-  {
-    key: "pixelCompanions",
-    zhTitle: "输入框像素宠物",
-    enTitle: "Composer pixel companions",
-    zhDesc: "在输入框右上角显示两只随对话状态切换动作的原创像素宠物。",
-    enDesc: "Show two state-reactive pixel pets on the top-right edge of the composer.",
+    zhTitle: "输入框流光与点阵微光",
+    enTitle: "Composer aurora & halftone beam",
+    zhDesc: "发送问题与模型处理期间，在输入框上方显示流动彩虹极光与点阵波纹动画。",
+    enDesc: "Show a flowing rainbow aurora and halftone dot-grid wave above the composer while processing.",
   },
   {
     key: "modelEffortSlider",

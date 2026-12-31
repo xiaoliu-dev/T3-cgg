@@ -60,7 +60,9 @@ export function useLocalQuotaRefresh(
       if (
         driver !== "codex" &&
         driver !== "antigravity" &&
-        instanceId !== "acpRegistry_agy" &&
+        driver !== "claudeAgent" &&
+        !instanceId.toLowerCase().includes("agy") &&
+        !instanceId.toLowerCase().includes("antigravity") &&
         !usageLimits
       )
         continue;

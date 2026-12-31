@@ -142,7 +142,6 @@ import {
 import { ComposerBanner } from "./ComposerBanner";
 import { ComposerSurface } from "./ComposerSurface";
 import { OpticalComposerBeam, OpticalComposerMesh } from "../optical/OpticalComposerBeam";
-import { PixelCompanions } from "../optical/PixelCompanions";
 import { useOpticalPreference } from "../optical/opticalPreferences";
 import { CollapsedComposerPromptPreview } from "./CollapsedComposerPromptPreview";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./ComposerBannerStack";
@@ -3971,20 +3970,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             props.isSendBusy ||
             props.canInterrupt ||
             props.isPreparingWorktree
-          }
-        />
-        <PixelCompanions
-          isWorking={
-            props.phase === "running" ||
-            props.isSendBusy ||
-            props.canInterrupt ||
-            props.isPreparingWorktree
-          }
-          promptText={prompt}
-          needsAttention={
-            props.activePendingApproval !== null ||
-            props.pendingUserInputs.length > 0 ||
-            props.environmentUnavailable !== null
           }
         />
         <ComposerSurface.Main

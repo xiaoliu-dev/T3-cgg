@@ -42,6 +42,7 @@ import {
 import { useLocalCcSwitchMetrics } from "./useLocalCcSwitchMetrics";
 import { OpticalTelemetryBar } from "../optical/OpticalTelemetryBar";
 import { useOpticalPreference } from "../optical/opticalPreferences";
+import { resolveOpticalQuotaGroups } from "../optical/opticalQuotaGroups";
 
 const LIVE_SPEED_TICK_MS = 500;
 const COMPOSER_FOOTER_VISIBILITY_STORAGE_KEY = "t3:local-custom:composer-footer-items:v1";
@@ -341,6 +342,12 @@ export function LocalComposerUsage({
     selectedProvider?.models.find((item) => item.slug === model)?.name ?? (model || null);
 
   if (opticalTelemetryEnabled) {
+    const opticalQuota = resolveOpticalQuotaGroups({
+      providers,
+      selectedProvider,
+      usageLimitSources: presentation?.serverConfig?.usageLimitSources,
+      model: model || null,
+    });
     return (
       <div
         data-local-composer-usage
@@ -352,7 +359,9 @@ export function LocalComposerUsage({
           speed={effectiveSpeed}
           ccSwitchMetrics={ccSwitchMetrics}
           contextWindow={contextWindow}
-          quotaGroups={displayedGroups}
+          quotaGroups={opticalQuota.groups}
+          defaultQuotaGroupId={opticalQuota.defaultGroupId}
+          quotaUnavailableMessage={opticalQuota.unavailableMessage}
           isRefreshingQuota={isRefreshingQuota}
           onRefreshQuota={() => {
             void handleManualQuotaRefresh();

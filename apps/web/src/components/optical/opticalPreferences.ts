@@ -18,7 +18,7 @@ export type OpticalPreferenceKey = keyof OpticalPreferences;
 export const DEFAULT_OPTICAL_PREFERENCES: OpticalPreferences = {
   executionCard: true,
   composerBeam: true,
-  pixelCompanions: true,
+  pixelCompanions: false,
   modelEffortSlider: true,
   telemetryBar: true,
 };

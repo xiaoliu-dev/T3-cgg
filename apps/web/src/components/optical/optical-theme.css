@@ -291,7 +291,7 @@ html.dark [data-optical-composer-card="true"] {
   animation: optical-orbit-dash 2.8s linear infinite;
 }
 
-/* Stage 3: Optical Model Popover & Chunky Starry Purple-Blue Effort Slider */
+/* Stage 3: Optical Model Popover & Flowing Starry Physics Effort Slider */
 .optical-model-popover {
   background: var(--optical-popover-bg) !important;
   border: 1px solid var(--optical-popover-border) !important;
@@ -300,64 +300,243 @@ html.dark [data-optical-composer-card="true"] {
   backdrop-filter: blur(18px);
 }
 
-.optical-effort-label {
+@keyframes opt-effort-sweep {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes opt-effort-star-sweep {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  8%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes opt-effort-text-rise {
+  0% {
+    transform: translateY(18%) scale(0.96);
+    opacity: 0.35;
+  }
+  65% {
+    transform: translateY(-2%) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes opt-effort-glow-flash {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.65);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.55);
+  }
+}
+
+.opt-effort-root,
+.opt-effort-root * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.opt-effort-val {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
   color: var(--optical-slider-label);
+  transition: color 180ms ease;
 }
 
-.optical-effort-track {
-  background: var(--optical-slider-track);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
-}
-
-.optical-effort-fill {
-  background: linear-gradient(
-    90deg,
-    var(--optical-slider-start) 0%,
-    var(--optical-slider-mid) 52%,
-    var(--optical-slider-end) 100%
-  );
-  box-shadow: 0 0 18px var(--optical-slider-glow);
-}
-
-.optical-effort-fill::before {
+.opt-effort-val::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(rgba(255, 255, 255, 0.9) 1px, transparent 1.2px),
-    radial-gradient(rgba(255, 255, 255, 0.55) 0.8px, transparent 1px);
-  background-size: 22px 14px, 13px 11px;
-  background-position: 4px 3px, 11px 8px;
-  opacity: 0.6;
+  top: 50%;
+  left: 50%;
+  width: 54px;
+  height: 24px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse, rgba(168, 85, 247, 0.72), rgba(168, 85, 247, 0.3) 48%, transparent 76%);
+  filter: blur(8px);
+  pointer-events: none;
+  opacity: 0;
+  z-index: -1;
 }
 
-.optical-effort-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 24px;
-  height: 24px;
+.opt-effort-val.is-glowing {
+  animation: opt-effort-text-rise 240ms cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.opt-effort-val.is-glowing::after {
+  animation: opt-effort-glow-flash 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.opt-effort-track {
+  position: relative;
+  width: 100%;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--optical-slider-track);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.24),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  transition: opacity 150ms ease, box-shadow 200ms ease;
+}
+
+.opt-effort-track:focus-visible {
+  box-shadow:
+    0 0 0 2px rgba(139, 92, 246, 0.55),
+    inset 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+.opt-effort-root[data-energy="1"] .opt-effort-track {
+  box-shadow:
+    0 0 calc(var(--opt-eff-energy, 0) * 18px) rgba(168, 85, 247, 0.52),
+    inset 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+.opt-effort-track.is-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: saturate(0.25);
+}
+
+.opt-effort-fill,
+.opt-effort-energy,
+.opt-effort-stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--opt-eff-fill, 14px);
+  border-radius: 14px 0 0 14px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.opt-effort-fill {
+  background: var(--opt-eff-bg, #4d93f8);
+}
+
+.opt-effort-energy {
+  opacity: var(--opt-eff-energy, 0);
+  background: linear-gradient(90deg, #3b1178 0%, #6d28d9 32%, #9333ea 64%, #c084fc 100%);
+  transition: opacity 200ms ease;
+}
+
+.opt-effort-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    102deg,
+    transparent 16%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 84%
+  );
+  transform: translateX(100%);
+  animation: opt-effort-sweep 2.2s linear infinite;
+}
+
+.opt-effort-stars {
+  opacity: var(--opt-eff-star-op, 0);
+  transition: opacity 200ms ease;
+}
+
+.opt-effort-star {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  margin-top: -1.5px;
+  animation: opt-effort-star-sweep linear infinite;
+  will-change: transform, opacity;
+}
+
+.opt-effort-star-dot {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 9999px;
+  background: #f5f3ff;
+  box-shadow: 0 0 5px rgba(216, 180, 254, 0.95);
+  opacity: var(--opt-b, 1);
+  transform: scale(var(--opt-b, 1));
+}
+
+.opt-effort-root[data-energy="0"] .opt-effort-star,
+.opt-effort-root[data-energy="0"] .opt-effort-sweep {
+  animation-play-state: paused;
+}
+
+.opt-effort-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.opt-effort-tick {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.45);
+  transition: background-color 120ms ease, opacity 120ms ease;
+}
+
+.opt-effort-tick.is-on {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.opt-effort-knob {
+  position: absolute;
+  top: 50%;
+  left: var(--opt-eff-fill, 14px);
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
   border-radius: 9999px;
   background: #ffffff;
-  border: 0;
   box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.36),
-    0 0 10px rgba(255, 255, 255, 0.45);
+    0 1px 6px rgba(0, 0, 0, 0.36),
+    0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
   transition: transform 120ms ease;
 }
 
-.optical-effort-range:hover::-webkit-slider-thumb {
-  transform: scale(1.06);
+.opt-effort-track:hover .opt-effort-knob {
+  transform: scale(1.04);
 }
 
-.optical-effort-range::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
-  border-radius: 9999px;
-  background: #ffffff;
-  border: 0;
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.36),
-    0 0 10px rgba(255, 255, 255, 0.45);
+.opt-effort-root[data-dragging="1"] .opt-effort-knob {
+  transform: scale(1.07);
 }
 
 /* Stage 4: 4-Icon Telemetry Strip Pills */
@@ -849,7 +1028,11 @@ html.dark [data-optical-composer-card="true"] {
   }
   .optical-beam-wash,
   .optical-beam-dots,
-  .optical-orbit-arc {
+  .optical-orbit-arc,
+  .opt-effort-star,
+  .opt-effort-sweep,
+  .opt-effort-val.is-glowing,
+  .opt-effort-val.is-glowing::after {
     animation: none;
   }
 }
