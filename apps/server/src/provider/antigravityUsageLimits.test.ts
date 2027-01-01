@@ -17,6 +17,10 @@ import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 import {
   decodeGoKeyringSecret,
   makeAntigravityUsageProbe,
+  normalizeHttpProxyUrl,
+  parseWindowsProxyServer,
+  parseWindowsSystemProxyOutput,
+  readEnvProxyConfig,
   readWindowsCliCredential,
 } from "./antigravityUsageLimits.ts";
 
@@ -925,6 +929,54 @@ describe("Antigravity subscription limits", () => {
     expect(
       decodeGoKeyringSecret(bytes(`go-keyring-encoded:${Buffer.from(value).toString("hex")}`)),
     ).toBe(value);
+  });
+
+  it("normalizes HTTP proxy URLs and parses Windows system proxy settings", () => {
+    expect(normalizeHttpProxyUrl("127.0.0.1:7897")).toBe("http://127.0.0.1:7897");
+    expect(normalizeHttpProxyUrl("https://proxy.example:8443/")).toBe("https://proxy.example:8443");
+    expect(normalizeHttpProxyUrl("socks5://127.0.0.1:1080")).toBeUndefined();
+
+    expect(parseWindowsProxyServer("127.0.0.1:7897")).toBe("http://127.0.0.1:7897");
+    expect(parseWindowsProxyServer("http=127.0.0.1:7896;https=127.0.0.1:7897")).toBe(
+      "http://127.0.0.1:7897",
+    );
+    expect(parseWindowsProxyServer("http=127.0.0.1:7896;https=socks5://127.0.0.1:1080")).toBeUndefined();
+
+    expect(
+      parseWindowsSystemProxyOutput(
+        [
+          "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings",
+          "    ProxyEnable    REG_DWORD    0x1",
+          "    ProxyServer    REG_SZ    127.0.0.1:7897",
+          "    ProxyOverride    REG_SZ    localhost;127.*;<local>",
+        ].join("\r\n"),
+      ),
+    ).toEqual({ url: "http://127.0.0.1:7897" });
+    expect(
+      parseWindowsSystemProxyOutput(
+        "    ProxyEnable    REG_DWORD    0x0\r\n    ProxyServer    REG_SZ    127.0.0.1:7897\r\n",
+      ),
+    ).toBeUndefined();
+    expect(
+      parseWindowsSystemProxyOutput(
+        [
+          "    ProxyEnable    REG_DWORD    0x1",
+          "    ProxyServer    REG_SZ    127.0.0.1:7897",
+          "    ProxyOverride    REG_SZ    localhost;*.googleapis.com",
+        ].join("\r\n"),
+      ),
+    ).toBeUndefined();
+
+    expect(
+      readEnvProxyConfig({
+        https_proxy: "http://127.0.0.1:7897",
+        no_proxy: "localhost,127.0.0.1",
+      }),
+    ).toEqual({ url: "http://127.0.0.1:7897", noProxy: "localhost,127.0.0.1" });
+    expect(readEnvProxyConfig({ HTTP_PROXY: "127.0.0.1:7897" })).toEqual({
+      url: "http://127.0.0.1:7897",
+    });
+    expect(readEnvProxyConfig({})).toBeUndefined();
   });
 
   it.effect("does not make network requests for API keys or missing sign-ins", () =>

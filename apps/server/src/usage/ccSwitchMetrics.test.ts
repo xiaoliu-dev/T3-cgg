@@ -192,6 +192,17 @@ describe("readCcSwitchMetricsSnapshot", () => {
       expect(unmatched.models).toEqual([]);
     }
   });
+
+  it("does not fall back to another app type when the requested app has no rows", () => {
+    const dbPath = createFixtureDb();
+    const nowMs = DateTime.toEpochMillis(DateTime.makeUnsafe("2026-11-23T15:37:10+08:00"));
+    const snap = readCcSwitchMetricsSnapshot({ dbPath, appType: "claude", nowMs });
+
+    expect(snap.available).toBe(true);
+    expect(snap.latest).toBeNull();
+    expect(snap.today).toBeNull();
+    expect(snap.models).toEqual([]);
+  });
 });
 
 describe("readCcSwitchLogsSnapshot", () => {

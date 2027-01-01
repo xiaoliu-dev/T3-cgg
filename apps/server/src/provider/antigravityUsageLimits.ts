@@ -367,10 +367,125 @@ function modelWindows(models: typeof Models.Type) {
   return [...windows.values()];
 }
 
+const GOOGLE_API_HOST_SUFFIX = "googleapis.com";
+
+export function normalizeHttpProxyUrl(raw: string | undefined): string | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  const candidate = trimmed.includes("://") ? trimmed : `http://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || !parsed.host) {
+      return undefined;
+    }
+    return parsed.pathname === "/" && !parsed.search && !parsed.hash && !parsed.username && !parsed.password
+      ? parsed.origin
+      : parsed.toString();
+  } catch {
+    return undefined;
+  }
+}
+
+export function parseWindowsProxyServer(raw: string | undefined): string | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  if (!trimmed.includes("=")) return normalizeHttpProxyUrl(trimmed);
+  let httpFallback: string | undefined;
+  for (const part of trimmed.split(";")) {
+    const separator = part.indexOf("=");
+    if (separator === -1) continue;
+    const scheme = part.slice(0, separator).trim().toLowerCase();
+    const target = part.slice(separator + 1).trim();
+    if (scheme === "https") return normalizeHttpProxyUrl(target);
+    if (scheme === "http" && httpFallback === undefined) {
+      httpFallback = normalizeHttpProxyUrl(target);
+    }
+  }
+  return httpFallback;
+}
+
+export function parseWindowsSystemProxyOutput(
+  output: string,
+): { readonly url: string } | undefined {
+  const enabledMatch = /^\s*ProxyEnable\s+REG_DWORD\s+(0x[0-9a-fA-F]+|\d+)\s*$/m.exec(output);
+  if (!enabledMatch || Number(enabledMatch[1]) === 0) return undefined;
+  const serverMatch = /^\s*ProxyServer\s+REG_SZ\s+(.+?)\s*$/m.exec(output);
+  const url = parseWindowsProxyServer(serverMatch?.[1]);
+  if (!url) return undefined;
+  const overrideMatch = /^\s*ProxyOverride\s+REG_SZ\s+(.+?)\s*$/m.exec(output);
+  if (overrideMatch?.[1]) {
+    const bypassed = overrideMatch[1]
+      .split(";")
+      .map((entry) => entry.trim().toLowerCase())
+      .some(
+        (entry) =>
+          entry === "*" ||
+          entry === GOOGLE_API_HOST_SUFFIX ||
+          entry === `.${GOOGLE_API_HOST_SUFFIX}` ||
+          entry === `*.${GOOGLE_API_HOST_SUFFIX}`,
+      );
+    if (bypassed) return undefined;
+  }
+  return { url };
+}
+
+function getEnvCaseInsensitive(env: NodeJS.ProcessEnv, key: string): string | undefined {
+  const exact = env[key];
+  if (exact !== undefined) return exact;
+  const upper = key.toUpperCase();
+  for (const [name, value] of Object.entries(env)) {
+    if (name.toUpperCase() === upper) return value;
+  }
+  return undefined;
+}
+
+export function readEnvProxyConfig(
+  env: NodeJS.ProcessEnv,
+): { readonly url: string; readonly noProxy?: string } | undefined {
+  const url =
+    normalizeHttpProxyUrl(getEnvCaseInsensitive(env, "HTTPS_PROXY")) ??
+    normalizeHttpProxyUrl(getEnvCaseInsensitive(env, "HTTP_PROXY"));
+  if (!url) return undefined;
+  const noProxy = getEnvCaseInsensitive(env, "NO_PROXY")?.trim();
+  return noProxy ? { url, noProxy } : { url };
+}
+
+const readWindowsSystemProxy = (spawner: ChildProcessSpawner.ChildProcessSpawner["Service"]) =>
+  Effect.gen(function* () {
+    const child = yield* spawner.spawn(
+      ChildProcess.make(
+        "reg.exe",
+        ["query", "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings"],
+        { stdin: "ignore", stderr: "ignore" },
+      ),
+    );
+    const [stdout, exitCode] = yield* Effect.all(
+      [child.stdout.pipe(Stream.decodeText(), Stream.mkString), child.exitCode],
+      { concurrency: 2 },
+    );
+    return exitCode === 0 ? parseWindowsSystemProxyOutput(stdout) : undefined;
+  }).pipe(
+    Effect.scoped,
+    Effect.timeout("2 seconds"),
+    Effect.orElseSucceed(() => undefined),
+  );
+
+const resolveProxyConfig = (
+  environment: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform,
+  spawner: ChildProcessSpawner.ChildProcessSpawner["Service"],
+): Effect.Effect<{ readonly url: string; readonly noProxy?: string } | undefined> => {
+  const envProxy = readEnvProxyConfig(environment);
+  if (envProxy) return Effect.succeed(envProxy);
+  if (platform === "win32") return readWindowsSystemProxy(spawner);
+  return Effect.succeed(undefined);
+};
+
 export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(function* (input: {
   /** Null selects the standalone CLI's default OS keyring instead of a T3 profile. */
   readonly profileDirectory: string | null;
   readonly authMethod: AntigravitySettings["authMethod"];
+  readonly environment?: NodeJS.ProcessEnv;
   readonly readKeyringSecret?: Effect.Effect<string | undefined, AntigravityKeyringError>;
   readonly renewCliSignIn?: Effect.Effect<boolean>;
   readonly dispatcher?: Undici.Dispatcher;
@@ -401,185 +516,229 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
     | undefined;
   let generation = 0;
 
-  const request = (request: HttpClientRequest.HttpClientRequest) =>
-    client.execute(request).pipe(
-      Effect.provideService(FetchHttpClient.RequestInit, requestInit),
-      Effect.flatMap(HttpClientResponse.filterStatusOk),
-      Effect.flatMap((response) => response.json),
-      Effect.timeout("10 seconds"),
-    );
   const read = Effect.gen(function* () {
     const startedGeneration = generation;
     const checkedAt = DateTime.formatIso(yield* DateTime.now);
     if (input.authMethod !== "oauth-personal" && input.authMethod !== "oauth-business") {
       return makeUnavailableUsageLimits({ checkedAt, reason: "unsupported" });
     }
-    const now = yield* Clock.currentTimeMillis;
-    let accessToken: string;
-    let account: string;
-    let projectId: string | undefined;
-    const nativeTokenPath =
-      cliTokenPath !== null && (yield* fs.exists(cliTokenPath)) ? cliTokenPath : null;
-    if (nativeTokenPath !== null || tokenPath === null || !(yield* fs.exists(tokenPath))) {
-      cached = undefined;
-      // Google account instances bypass the keyring, whose one entry every profile shares.
-      const stored =
-        nativeTokenPath !== null
-          ? yield* fs.readFileString(nativeTokenPath)
-          : profile === null || input.authMethod === "oauth-business"
-            ? yield* readKeyringSecret
-            : undefined;
-      if (stored === undefined) {
-        return makeUnavailableUsageLimits({
-          checkedAt,
-          reason: "unsupported",
-          message: "Sign in with Google to see Antigravity limits.",
-        });
-      }
-      let { token } = yield* decodeCliToken(stored);
-      const minimumExpiry = now + (nativeTokenPath === null ? 60_000 : 10_000);
-      const isFresh = () => Date.parse(token.expiry ?? "") > minimumExpiry;
-      // The native runtime renews the credential and saves it back to the same profile.
-      if (
-        !isFresh() &&
-        nativeTokenPath !== null &&
-        input.renewCliSignIn &&
-        (yield* input.renewCliSignIn)
-      ) {
-        yield* input.renewCliSignIn;
-        ({ token } = yield* fs
-          .readFileString(nativeTokenPath)
-          .pipe(Effect.flatMap(decodeCliToken)));
-      }
-      if (!isFresh()) {
-        return makeUnavailableUsageLimits({
-          checkedAt,
-          reason: "probeFailed",
-          message:
-            "Antigravity's saved sign-in has expired. Start an Antigravity turn to renew it, then refresh limits.",
-        });
-      }
-      accessToken = token.access_token;
-      account = yield* request(
-        HttpClientRequest.get("https://www.googleapis.com/oauth2/v2/userinfo").pipe(
-          HttpClientRequest.setHeaders({ Authorization: `Bearer ${accessToken}` }),
-        ),
-      ).pipe(
-        Effect.flatMap(antigravityAccountFingerprint),
-        Effect.catch(() => sha256(`antigravity-cli\0${token.refresh_token || accessToken}`)),
-      );
-    } else {
-      const token = yield* fs.readFileString(tokenPath).pipe(Effect.flatMap(decodeTokenFile));
-      projectId = token.project_id;
-      const fingerprint = yield* sha256(
-        `${token.client_id}\0${token.refresh_token}\0${token.project_id ?? ""}`,
-      );
-      if (cached?.fingerprint !== fingerprint || cached.expiresAt <= now + 60_000) {
-        cached = undefined;
-        const refreshed = yield* request(
-          HttpClientRequest.post("https://oauth2.googleapis.com/token").pipe(
-            HttpClientRequest.bodyUrlParams({
-              client_id: token.client_id,
-              client_secret: token.client_secret,
-              refresh_token: token.refresh_token,
-              grant_type: "refresh_token",
-            }),
-          ),
-        ).pipe(Effect.flatMap(decodeTokenResponse));
-        accessToken = refreshed.access_token;
-        // Use Google account IDs to merge accounts across environments; refresh tokens differ per machine.
-        account = yield* request(
-          HttpClientRequest.get("https://www.googleapis.com/oauth2/v2/userinfo").pipe(
-            HttpClientRequest.setHeaders({ Authorization: `Bearer ${accessToken}` }),
-          ),
-        ).pipe(
-          Effect.flatMap(antigravityAccountFingerprint),
-          Effect.orElseSucceed(() => fingerprint),
+    const runWithTransport = (
+      activeRequestInit: RequestInit,
+      customFetch: typeof globalThis.fetch | undefined,
+    ) => {
+      const request = (request: HttpClientRequest.HttpClientRequest) => {
+        const effect = client.execute(request).pipe(
+          Effect.provideService(FetchHttpClient.RequestInit, activeRequestInit),
+          Effect.flatMap(HttpClientResponse.filterStatusOk),
+          Effect.flatMap((response) => response.json),
+          Effect.timeout("10 seconds"),
         );
-        if (generation === startedGeneration) {
-          cached = {
-            fingerprint,
-            account,
-            accessToken,
-            expiresAt: now + refreshed.expires_in * 1000,
-          };
-        }
-      } else {
-        accessToken = cached.accessToken;
-        account = cached.account;
-      }
-    }
-    const personalNative = nativeTokenPath !== null && input.authMethod === "oauth-personal";
-    if (personalNative) {
-      // Consumer quotas use the same managed project and host as the Antigravity CLI.
-      projectId = yield* request(
-        HttpClientRequest.post(`${DAILY_ENDPOINT}/v1internal:loadCodeAssist`).pipe(
-          HttpClientRequest.setHeaders({
-            Authorization: `Bearer ${accessToken}`,
-            "User-Agent": antigravityUserAgent(platform, architecture),
-          }),
-          HttpClientRequest.bodyJsonUnsafe({ metadata: { ideType: "ANTIGRAVITY" } }),
-        ),
-      ).pipe(
-        Effect.flatMap(decodeCodeAssistProject),
-        Effect.map(({ cloudaicompanionProject: project }) =>
-          typeof project === "string"
-            ? project.trim() || undefined
-            : project?.id?.trim() || project?.projectId?.trim() || undefined,
-        ),
-        Effect.orElseSucceed(() => undefined),
-      );
-    }
-    const endpoints = personalNative ? [DAILY_ENDPOINT] : ENDPOINTS[input.authMethod];
-    // Merge endpoints because quota groups differ; the metered host's reading of a bucket wins.
-    const fetchWindows = Effect.fn("AntigravityUsageProbe.fetchWindows")(function* <E>(
-      operation: string,
-      parse: (
-        response: unknown,
-        requestedAt: number,
-      ) => Effect.Effect<ServerProviderUsageWindow[], E>,
-    ) {
-      const responses = yield* Effect.forEach(
-        endpoints,
-        (endpoint) =>
-          Effect.gen(function* () {
-            // Capture each request after auth, so refresh latency does not widen the tolerance.
-            const requestedAt = yield* Clock.currentTimeMillis;
-            return yield* request(
-              HttpClientRequest.post(`${endpoint}/v1internal:${operation}`).pipe(
-                HttpClientRequest.setHeaders({
-                  Authorization: `Bearer ${accessToken}`,
-                  "User-Agent": antigravityUserAgent(platform, architecture),
+        return customFetch
+          ? effect.pipe(Effect.provideService(FetchHttpClient.Fetch, customFetch))
+          : effect;
+      };
+      return Effect.gen(function* () {
+        const now = yield* Clock.currentTimeMillis;
+        let accessToken: string;
+        let account: string;
+        let projectId: string | undefined;
+        const nativeTokenPath =
+          cliTokenPath !== null && (yield* fs.exists(cliTokenPath)) ? cliTokenPath : null;
+        if (nativeTokenPath !== null || tokenPath === null || !(yield* fs.exists(tokenPath))) {
+          cached = undefined;
+          // Google account instances bypass the keyring, whose one entry every profile shares.
+          const stored =
+            nativeTokenPath !== null
+              ? yield* fs.readFileString(nativeTokenPath)
+              : profile === null || input.authMethod === "oauth-business"
+                ? yield* readKeyringSecret
+                : undefined;
+          if (stored === undefined) {
+            return makeUnavailableUsageLimits({
+              checkedAt,
+              reason: "unsupported",
+              message: "Sign in with Google to see Antigravity limits.",
+            });
+          }
+          let { token } = yield* decodeCliToken(stored);
+          const minimumExpiry = now + (nativeTokenPath === null ? 60_000 : 10_000);
+          const isFresh = () => Date.parse(token.expiry ?? "") > minimumExpiry;
+          // The native runtime renews the credential and saves it back to the same profile.
+          if (
+            !isFresh() &&
+            nativeTokenPath !== null &&
+            input.renewCliSignIn &&
+            (yield* input.renewCliSignIn)
+          ) {
+            yield* input.renewCliSignIn;
+            ({ token } = yield* fs
+              .readFileString(nativeTokenPath)
+              .pipe(Effect.flatMap(decodeCliToken)));
+          }
+          if (!isFresh()) {
+            return makeUnavailableUsageLimits({
+              checkedAt,
+              reason: "probeFailed",
+              message:
+                "Antigravity's saved sign-in has expired. Start an Antigravity turn to renew it, then refresh limits.",
+            });
+          }
+          accessToken = token.access_token;
+          account = yield* request(
+            HttpClientRequest.get("https://www.googleapis.com/oauth2/v2/userinfo").pipe(
+              HttpClientRequest.setHeaders({ Authorization: `Bearer ${accessToken}` }),
+            ),
+          ).pipe(
+            Effect.flatMap(antigravityAccountFingerprint),
+            Effect.catch(() => sha256(`antigravity-cli\0${token.refresh_token || accessToken}`)),
+          );
+        } else {
+          const token = yield* fs.readFileString(tokenPath).pipe(Effect.flatMap(decodeTokenFile));
+          projectId = token.project_id;
+          const fingerprint = yield* sha256(
+            `${token.client_id}\0${token.refresh_token}\0${token.project_id ?? ""}`,
+          );
+          if (cached?.fingerprint !== fingerprint || cached.expiresAt <= now + 60_000) {
+            cached = undefined;
+            const refreshed = yield* request(
+              HttpClientRequest.post("https://oauth2.googleapis.com/token").pipe(
+                HttpClientRequest.bodyUrlParams({
+                  client_id: token.client_id,
+                  client_secret: token.client_secret,
+                  refresh_token: token.refresh_token,
+                  grant_type: "refresh_token",
                 }),
-                HttpClientRequest.bodyJsonUnsafe(projectId ? { project: projectId } : {}),
+              ),
+            ).pipe(Effect.flatMap(decodeTokenResponse));
+            accessToken = refreshed.access_token;
+            // Use Google account IDs to merge accounts across environments; refresh tokens differ per machine.
+            account = yield* request(
+              HttpClientRequest.get("https://www.googleapis.com/oauth2/v2/userinfo").pipe(
+                HttpClientRequest.setHeaders({ Authorization: `Bearer ${accessToken}` }),
               ),
             ).pipe(
-              Effect.flatMap((response) => parse(response, requestedAt)),
-              Effect.orElseSucceed(() => []),
+              Effect.flatMap(antigravityAccountFingerprint),
+              Effect.orElseSucceed(() => fingerprint),
             );
-          }),
-        { concurrency: "unbounded" },
-      );
-      const windows = new Map<string, ServerProviderUsageWindow>();
-      for (const window of responses.flat()) {
-        if (!windows.has(window.id)) windows.set(window.id, window);
-      }
-      return [...windows.values()];
-    });
-    const summary = yield* fetchWindows("retrieveUserQuotaSummary", antigravitySummaryWindows);
-    const windows = summary.length
-      ? summary
-      : yield* fetchWindows("fetchAvailableModels", (response) =>
-          decodeModels(response).pipe(Effect.map(modelWindows)),
-        );
-    if (windows.length === 0) {
-      return makeUnavailableUsageLimits({
-        checkedAt,
-        reason: "probeFailed",
-        message: "Antigravity did not return usable quota information.",
+            if (generation === startedGeneration) {
+              cached = {
+                fingerprint,
+                account,
+                accessToken,
+                expiresAt: now + refreshed.expires_in * 1000,
+              };
+            }
+          } else {
+            accessToken = cached.accessToken;
+            account = cached.account;
+          }
+        }
+        const personalNative = nativeTokenPath !== null && input.authMethod === "oauth-personal";
+        if (personalNative) {
+          // Consumer quotas use the same managed project and host as the Antigravity CLI.
+          projectId = yield* request(
+            HttpClientRequest.post(`${DAILY_ENDPOINT}/v1internal:loadCodeAssist`).pipe(
+              HttpClientRequest.setHeaders({
+                Authorization: `Bearer ${accessToken}`,
+                "User-Agent": antigravityUserAgent(platform, architecture),
+              }),
+              HttpClientRequest.bodyJsonUnsafe({ metadata: { ideType: "ANTIGRAVITY" } }),
+            ),
+          ).pipe(
+            Effect.flatMap(decodeCodeAssistProject),
+            Effect.map(({ cloudaicompanionProject: project }) =>
+              typeof project === "string"
+                ? project.trim() || undefined
+                : project?.id?.trim() || project?.projectId?.trim() || undefined,
+            ),
+            Effect.orElseSucceed(() => undefined),
+          );
+        }
+        const endpoints = personalNative ? [DAILY_ENDPOINT] : ENDPOINTS[input.authMethod];
+        // Merge endpoints because quota groups differ; the metered host's reading of a bucket wins.
+        const fetchWindows = Effect.fn("AntigravityUsageProbe.fetchWindows")(function* <E>(
+          operation: string,
+          parse: (
+            response: unknown,
+            requestedAt: number,
+          ) => Effect.Effect<ServerProviderUsageWindow[], E>,
+        ) {
+          const responses = yield* Effect.forEach(
+            endpoints,
+            (endpoint) =>
+              Effect.gen(function* () {
+                // Capture each request after auth, so refresh latency does not widen the tolerance.
+                const requestedAt = yield* Clock.currentTimeMillis;
+                return yield* request(
+                  HttpClientRequest.post(`${endpoint}/v1internal:${operation}`).pipe(
+                    HttpClientRequest.setHeaders({
+                      Authorization: `Bearer ${accessToken}`,
+                      "User-Agent": antigravityUserAgent(platform, architecture),
+                    }),
+                    HttpClientRequest.bodyJsonUnsafe(projectId ? { project: projectId } : {}),
+                  ),
+                ).pipe(
+                  Effect.flatMap((response) => parse(response, requestedAt)),
+                  Effect.orElseSucceed(() => []),
+                );
+              }),
+            { concurrency: "unbounded" },
+          );
+          const windows = new Map<string, ServerProviderUsageWindow>();
+          for (const window of responses.flat()) {
+            if (!windows.has(window.id)) windows.set(window.id, window);
+          }
+          return [...windows.values()];
+        });
+        const summary = yield* fetchWindows("retrieveUserQuotaSummary", antigravitySummaryWindows);
+        const windows = summary.length
+          ? summary
+          : yield* fetchWindows("fetchAvailableModels", (response) =>
+              decodeModels(response).pipe(Effect.map(modelWindows)),
+            );
+        if (windows.length === 0) {
+          return makeUnavailableUsageLimits({
+            checkedAt,
+            reason: "probeFailed",
+            message: "Antigravity did not return usable quota information.",
+          });
+        }
+        return { ...makeUsageLimits({ checkedAt, windows }), credentialFingerprint: account };
       });
+    };
+    if (input.dispatcher) {
+      return yield* runWithTransport(requestInit, undefined);
     }
-    return { ...makeUsageLimits({ checkedAt, windows }), credentialFingerprint: account };
+    if (!input.environment) {
+      return yield* runWithTransport(MANUAL_REDIRECT, undefined);
+    }
+    const proxyConfig = yield* resolveProxyConfig(input.environment, platform, spawner);
+    if (!proxyConfig) {
+      return yield* runWithTransport(MANUAL_REDIRECT, undefined);
+    }
+    return yield* Effect.acquireUseRelease(
+      Effect.sync(() => {
+        try {
+          const { EnvHttpProxyAgent, Pool, fetch } = requireExternal("undici") as typeof Undici;
+          const dispatcher = new EnvHttpProxyAgent({
+            httpProxy: proxyConfig.url,
+            httpsProxy: proxyConfig.url,
+            noProxy: proxyConfig.noProxy ?? "",
+            allowH2: false,
+            clientFactory: (origin) => new Pool(origin, { allowH2: false }),
+          });
+          return { dispatcher, fetch: fetch as typeof globalThis.fetch };
+        } catch {
+          return undefined;
+        }
+      }),
+      (transport) =>
+        transport
+          ? runWithTransport({ ...MANUAL_REDIRECT, dispatcher: transport.dispatcher }, transport.fetch)
+          : runWithTransport(MANUAL_REDIRECT, undefined),
+      (transport) =>
+        transport ? Effect.promise(() => transport.dispatcher.destroy()) : Effect.void,
+    );
   });
   const probe = read.pipe(
     Effect.provideService(Digest.Digest, crypto),

@@ -321,14 +321,15 @@ export const OpticalTelemetryBar = memo(function OpticalTelemetryBar({
   const ccLatest = ccSwitchMetrics?.available ? ccSwitchMetrics.latest : null;
   const ccToday = ccSwitchMetrics?.available ? ccSwitchMetrics.today : null;
 
-  // 1. Token & Throughput
+  // 1. Token & Throughput (prefer live current-session metrics before external CC Switch fallback)
   const latestTps =
-    ccLatest?.tokensPerSecond ??
-    ccLatest?.fallbackSpeedTokPerSec ??
     speed?.tokensPerSecond ??
     threadMetrics?.throughput.latestTokensPerSecond ??
+    ccLatest?.tokensPerSecond ??
+    ccLatest?.fallbackSpeedTokPerSec ??
     null;
   const avgTps =
+    speed?.tokensPerSecond ??
     threadMetrics?.throughput.avgTokensPerSecond ??
     ccToday?.avgTokensPerSecond ??
     globalMetrics?.avgTokensPerSecond ??
@@ -336,9 +337,9 @@ export const OpticalTelemetryBar = memo(function OpticalTelemetryBar({
   const displayTps = avgTps ?? latestTps;
 
   const ttftMs =
+    speed?.ttftMs ??
     ccLatest?.firstTokenMs ??
     ccLatest?.fallbackFirstTokenMs ??
-    speed?.ttftMs ??
     ccToday?.avgFirstTokenMs ??
     null;
   const ttftStr =
@@ -399,7 +400,13 @@ export const OpticalTelemetryBar = memo(function OpticalTelemetryBar({
   const ctxCached = threadMetrics?.contextBreakdown.cachedTokens ?? 0;
   const ctxUncached = threadMetrics?.contextBreakdown.uncachedInputTokens ?? 0;
   const ctxOutput = threadMetrics?.contextBreakdown.outputTokens ?? 0;
-  const ctxHasBreakdown = ctxCached + ctxUncached + ctxOutput > 0;
+  const ctxBreakdownSum = ctxCached + ctxUncached + ctxOutput;
+  // Multi-step agent turns record cumulative turnTokenUsage across internal calls, which can be
+  // several times larger than the live context window; only show the split when totals align.
+  const ctxHasBreakdown =
+    ctxBreakdownSum > 0 &&
+    (contextUsed <= 0 ||
+      (ctxBreakdownSum >= contextUsed * 0.5 && ctxBreakdownSum <= contextUsed * 1.15));
   const ctxCategories = ctxHasBreakdown
     ? [
         { label: zh ? "缓存上下文" : "Cached context", tokens: ctxCached },

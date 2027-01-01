@@ -140,8 +140,8 @@ async function fetchOpticalTelemetry(
   threadId: string | null,
   signal: AbortSignal,
 ): Promise<OpticalTelemetrySnapshot | null> {
-  const query = threadId ? `?threadId=${encodeURIComponent(threadId)}` : "";
-  const url = resolvePrimaryEnvironmentHttpUrl(`/api/local-custom/optical-telemetry${query}`);
+  const params = threadId ? { threadId } : undefined;
+  const url = resolvePrimaryEnvironmentHttpUrl("/api/local-custom/optical-telemetry", params);
   const headers: Record<string, string> = {};
   const bearer = await readDesktopPrimaryBearerToken();
   if (bearer) headers.Authorization = `Bearer ${bearer}`;

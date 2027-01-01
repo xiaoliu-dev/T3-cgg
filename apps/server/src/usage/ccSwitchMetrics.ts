@@ -371,23 +371,12 @@ export function readCcSwitchMetricsSnapshot(options?: {
       }
     } else {
       todayRows = queryRangeRows(requestedAppType, rangeStartSec);
-      if (requestedAppType && todayRows.length === 0) {
-        const allRange = queryRangeRows(null, rangeStartSec);
-        if (allRange.length > 0) {
-          todayRows = allRange;
-          scopeAppType = "all";
-        }
-      }
     }
 
-    let latestRows =
+    const latestRows =
       range === "session"
         ? todayRows.slice(0, 12)
         : queryLatestRows(scopeAppType === "all" ? null : scopeAppType);
-    if (range !== "session" && latestRows.length === 0 && scopeAppType !== "all") {
-      latestRows = queryLatestRows(null);
-      scopeAppType = "all";
-    }
 
     let latest: CcSwitchLatestRequest | null = null;
     if (latestRows.length > 0) {
